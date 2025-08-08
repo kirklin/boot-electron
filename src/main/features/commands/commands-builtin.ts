@@ -1,4 +1,6 @@
-import type { IWindowsMainService } from "~/main/core/windows-main-service";
+import type { IAuxiliaryWindowsMainService } from "~/main/features/windows/auxiliary-windows-main-service";
+import type { ILayoutMainService } from "~/main/features/windows/layout-main-service";
+import type { IWindowsMainService } from "~/main/features/windows/windows-main-service";
 import { app, BrowserWindow } from "electron";
 import { container } from "tsyringe";
 
@@ -8,9 +10,17 @@ import { BuiltinCommands } from "~/shared/constants/commands";
 
 export function registerBuiltinCommands(): void {
   const windowsMainService = container.resolve<IWindowsMainService>(ServiceIdentifiers.IWindowsMainService);
+  const auxiliaryWindowsMainService = container.resolve<IAuxiliaryWindowsMainService>(ServiceIdentifiers.IAuxiliaryWindowsMainService);
+  const layoutMainService = container.resolve<ILayoutMainService>(ServiceIdentifiers.ILayoutMainService);
 
   CommandsRegistry.registerCommand(BuiltinCommands.QUIT, () => app.quit());
   CommandsRegistry.registerCommand(BuiltinCommands.CREATE_NEW_WINDOW, () => windowsMainService.open());
+  CommandsRegistry.registerCommand(BuiltinCommands.OPEN_SETTINGS_WINDOW, async () => {
+    const window = await auxiliaryWindowsMainService.open({ route: "/settings" });
+    if (window) {
+      layoutMainService.snapToParent(window.id, "right");
+    }
+  });
 
   CommandsRegistry.registerCommand(BuiltinCommands.TOGGLE_DEV_TOOLS, () => {
     const focusedWindow = BrowserWindow.getFocusedWindow();

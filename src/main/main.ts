@@ -6,12 +6,14 @@ import { DisposableStore } from "../shared/lifecycle";
 import { IpcRouter } from "./core/ipc-router";
 import { LifecycleMainService } from "./core/lifecycle-main-service";
 import { ServiceIdentifiers } from "./core/service-identifiers";
-import { WindowsMainService } from "./core/windows-main-service";
 import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
 import { SettingsService } from "./features/settings/settings-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
+import { AuxiliaryWindowsMainService } from "./features/windows/auxiliary-windows-main-service";
+import { LayoutMainService } from "./features/windows/layout-main-service";
+import { WindowsMainService } from "./features/windows/windows-main-service";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {
@@ -28,7 +30,9 @@ app.on("ready", async () => {
   // Register all services
   container.register(ServiceIdentifiers.ILifecycleMainService, { useClass: LifecycleMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IWindowsMainService, { useClass: WindowsMainService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.IAuxiliaryWindowsMainService, { useClass: AuxiliaryWindowsMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IEnvironmentService, { useClass: EnvironmentService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.ILayoutMainService, { useClass: LayoutMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ISettingsService, { useClass: SettingsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IShortcutsService, { useClass: ShortcutsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ICommandService, { useClass: CommandsService }, { lifecycle: Lifecycle.Singleton });
@@ -44,6 +48,8 @@ app.on("ready", async () => {
   disposables.add(container.resolve<EnvironmentService>(ServiceIdentifiers.IEnvironmentService));
   disposables.add(container.resolve<SettingsService>(ServiceIdentifiers.ISettingsService));
   disposables.add(container.resolve<CommandsService>(ServiceIdentifiers.ICommandService));
+  disposables.add(container.resolve<AuxiliaryWindowsMainService>(ServiceIdentifiers.IAuxiliaryWindowsMainService));
+  disposables.add(container.resolve<LayoutMainService>(ServiceIdentifiers.ILayoutMainService));
 
   // Initialize services
   await shortcutsService.initialize();

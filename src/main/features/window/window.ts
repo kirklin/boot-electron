@@ -1,0 +1,34 @@
+import type { BrowserWindow } from "electron";
+import type { Event } from "~/shared/event";
+import type { IDisposable } from "~/shared/lifecycle";
+
+export interface IBaseWindow extends IDisposable {
+  // Events
+  readonly onDidClose: Event<void>;
+  readonly onDidMaximize: Event<void>;
+  readonly onDidUnmaximize: Event<void>;
+  readonly onDidEnterFullScreen: Event<void>;
+  readonly onDidLeaveFullScreen: Event<void>;
+
+  // Properties
+  readonly id: number;
+  readonly win: BrowserWindow | undefined;
+  readonly lastFocusTime: number;
+  readonly isFullScreen: boolean;
+
+  // Methods
+  focus: () => void;
+  load: (route?: string) => void;
+  reload: () => void;
+  toggleFullScreen: () => void;
+  getBounds: () => Electron.Rectangle;
+  openDevTools: () => void;
+}
+
+export interface IApplicationWindow extends IBaseWindow {
+  // Currently no specific methods, but defines the type.
+}
+
+export interface IAuxiliaryWindow extends IBaseWindow {
+  readonly parentId: number;
+}

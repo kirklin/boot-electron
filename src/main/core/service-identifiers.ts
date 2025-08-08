@@ -1,6 +1,8 @@
 export const ServiceIdentifiers = {
   // Application-level services
   ILifecycleMainService: Symbol.for("ILifecycleMainService"),
+  IAuxiliaryWindowsMainService: Symbol.for("IAuxiliaryWindowsMainService"),
+  ILayoutMainService: Symbol.for("ILayoutMainService"),
 
   // Feature services
   IEnvironmentService: Symbol.for("IEnvironmentService"),

@@ -1,4 +1,5 @@
 import React, { useEffect, useState } from "react";
+import { Route, Routes } from "react-router-dom";
 import { Button } from "~/renderer/components/ui/button";
 import { BuiltinCommands } from "~/shared/constants/commands";
 import { SettingsPage } from "./features/settings/SettingsPage";
@@ -10,7 +11,7 @@ interface EnvironmentInfo {
   electronVersion: string;
 }
 
-const App: React.FC = () => {
+const MainPage: React.FC = () => {
   const [envInfo, setEnvInfo] = useState<EnvironmentInfo | null>(null);
 
   useEffect(() => {
@@ -18,8 +19,14 @@ const App: React.FC = () => {
   }, []);
 
   return (
-    <div className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-6">
-      <div className="max-w-md w-full bg-white rounded-xl shadow-2xl overflow-hidden">
+    <div
+      className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-6"
+      style={{ WebkitAppRegion: "drag" }}
+    >
+      <div
+        className="max-w-md w-full bg-white rounded-xl shadow-2xl overflow-hidden"
+        style={{ WebkitAppRegion: "no-drag" }}
+      >
         <div className="p-8">
           <div className="flex items-center justify-center w-16 h-16 bg-indigo-100 text-indigo-500 rounded-full mx-auto mb-4">
             <svg xmlns="http://www.w3.org/2000/svg" className="h-8 w-8" fill="none" viewBox="0 0 24 24" stroke="currentColor">
@@ -61,11 +68,18 @@ const App: React.FC = () => {
               </span>
             </div>
           </div>
+          <div className="p-8 border-t border-gray-200 text-center">
+            <Button
+              variant="secondary"
+              onClick={() => {
+                window.api.commands.executeCommand(BuiltinCommands.OPEN_SETTINGS_WINDOW);
+              }}
+            >
+              Open Settings
+            </Button>
+          </div>
           <div className="p-8 border-t border-gray-200">
-            <SettingsPage />
-            <div className="p-8 border-t border-gray-200">
-              <ShortcutsPage />
-            </div>
+            <ShortcutsPage />
           </div>
         </div>
         <div className="px-8 py-4 bg-gray-50 border-t border-gray-100">
@@ -77,6 +91,15 @@ const App: React.FC = () => {
         </div>
       </div>
     </div>
+  );
+};
+
+const App: React.FC = () => {
+  return (
+    <Routes>
+      <Route path="/" element={<MainPage />} />
+      <Route path="/settings" element={<SettingsPage />} />
+    </Routes>
   );
 };
 
