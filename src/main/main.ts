@@ -3,17 +3,17 @@ import { app, BrowserWindow } from "electron";
 import started from "electron-squirrel-startup";
 import { container, Lifecycle } from "tsyringe";
 import { DisposableStore } from "../shared/lifecycle";
-import { IpcRouter } from "./core/ipc-router";
-import { LifecycleMainService } from "./core/lifecycle-main-service";
-import { ServiceIdentifiers } from "./core/service-identifiers";
 import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
+import { LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
 import { SettingsService } from "./features/settings/settings-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
 import { AuxiliaryWindowsMainService } from "./features/windows/auxiliary-windows-main-service";
 import { LayoutMainService } from "./features/windows/layout-main-service";
 import { WindowsMainService } from "./features/windows/windows-main-service";
+import { IpcRouter } from "./ipc-router";
+import { ServiceIdentifiers } from "./service-identifiers";
 
 // Handle creating/removing shortcuts on Windows when installing/uninstalling.
 if (started) {

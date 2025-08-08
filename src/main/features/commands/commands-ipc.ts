@@ -2,7 +2,7 @@ import type { CommandsService } from "~/main/features/commands/commands-service"
 import type { IDisposable } from "~/shared/lifecycle";
 import { ipcMain } from "electron";
 import { container } from "tsyringe";
-import { ServiceIdentifiers } from "~/main/core/service-identifiers";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { IpcChannels } from "~/shared/constants/ipc-channels";
 
 import { toDisposable } from "~/shared/lifecycle";

@@ -1,8 +1,8 @@
 import { registerCommandsIpc } from "~/main/features/commands/commands-ipc";
 import { registerSettingsIpc } from "~/main/features/settings/settings-ipc";
 import { Disposable } from "~/shared/lifecycle";
-import { registerEnvironmentIpc } from "../features/environment/environment-ipc";
-import { registerShortcutsIpc } from "../features/shortcuts/shortcuts-ipc";
+import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
+import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
 
 export class IpcRouter extends Disposable {
   initialize() {

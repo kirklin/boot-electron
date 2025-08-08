@@ -4,7 +4,7 @@ import { ipcMain } from "electron";
 import { container } from "tsyringe";
 import { IpcChannels } from "~/shared/constants/ipc-channels";
 import { toDisposable } from "~/shared/lifecycle";
-import { ServiceIdentifiers } from "../../core/service-identifiers";
+import { ServiceIdentifiers } from "../../service-identifiers";
 
 export function registerEnvironmentIpc(): IDisposable {
   const environmentService = container.resolve<IEnvironmentService>(

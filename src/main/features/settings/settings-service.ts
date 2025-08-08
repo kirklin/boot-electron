@@ -3,7 +3,7 @@ import type { AppSettings } from "~/shared/types/settings";
 import fs from "node:fs/promises";
 import path from "node:path";
 import { inject, singleton } from "tsyringe";
-import { ServiceIdentifiers } from "~/main/core/service-identifiers";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { Disposable } from "~/shared/lifecycle";
 
 const DEFAULT_SETTINGS: AppSettings = {

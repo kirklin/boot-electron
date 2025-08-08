@@ -4,8 +4,8 @@ import type { IWindowsMainService } from "~/main/features/windows/windows-main-s
 import { app, BrowserWindow } from "electron";
 import { container } from "tsyringe";
 
-import { ServiceIdentifiers } from "~/main/core/service-identifiers";
 import { CommandsRegistry } from "~/main/features/commands/commands-registry";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { BuiltinCommands } from "~/shared/constants/commands";
 
 export function registerBuiltinCommands(): void {

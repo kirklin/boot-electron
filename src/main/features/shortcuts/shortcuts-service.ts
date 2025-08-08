@@ -5,7 +5,7 @@ import fs from "node:fs/promises";
 import path from "node:path";
 import { globalShortcut } from "electron";
 import { inject, singleton } from "tsyringe";
-import { ServiceIdentifiers } from "~/main/core/service-identifiers";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { BuiltinCommands } from "~/shared/constants/commands";
 import { Disposable } from "~/shared/lifecycle";
 

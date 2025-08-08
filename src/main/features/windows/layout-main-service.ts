@@ -2,7 +2,7 @@ import type { IAuxiliaryWindowsMainService } from "./auxiliary-windows-main-serv
 import type { IWindowsMainService } from "./windows-main-service";
 import { inject, singleton } from "tsyringe";
 import { Disposable } from "~/shared/lifecycle";
-import { ServiceIdentifiers } from "../../core/service-identifiers";
+import { ServiceIdentifiers } from "../../service-identifiers";
 
 export type WindowSnapPosition = "right" | "left" | "top" | "bottom";
 
