@@ -9,10 +9,10 @@ export class ApplicationWindow extends BaseWindow implements IApplicationWindow 
     super();
 
     this._win = new BrowserWindow({
-      width: 800,
-      height: 600,
+      width: 1280,
+      height: 800,
       titleBarStyle: "hidden",
-      trafficLightPosition: { x: 15, y: 15 },
+      trafficLightPosition: { x: 10, y: 10 },
       webPreferences: {
         preload: path.join(__dirname, "/preload.js"),
       },

@@ -12,6 +12,7 @@ export interface IEnvironmentService {
   readonly nodeVersion: string;
   readonly chromeVersion: string;
   readonly electronVersion: string;
+  readonly platform: NodeJS.Platform;
 }
 
 @singleton()
@@ -42,5 +43,9 @@ export class EnvironmentService extends Disposable implements IEnvironmentServic
 
   get electronVersion(): string {
     return process.versions.electron;
+  }
+
+  get platform(): NodeJS.Platform {
+    return process.platform;
   }
 }

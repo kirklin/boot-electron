@@ -19,6 +19,7 @@ export function registerEnvironmentIpc(): IDisposable {
       nodeVersion: environmentService.nodeVersion,
       chromeVersion: environmentService.chromeVersion,
       electronVersion: environmentService.electronVersion,
+      platform: environmentService.platform,
     };
   });
 

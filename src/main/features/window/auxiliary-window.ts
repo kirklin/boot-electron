@@ -12,8 +12,8 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
 
     this.parentId = parent.id;
     this._win = new BrowserWindow({
-      width: 400,
-      height: 500,
+      width: 580,
+      height: 640,
       webPreferences: {
         preload: path.join(__dirname, "/preload.js"),
       },
