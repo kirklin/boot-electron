@@ -2,6 +2,9 @@ import React, { useEffect, useState } from "react";
 import { Route, Routes } from "react-router-dom";
 import { Button } from "~/renderer/components/ui/button";
 import { BuiltinCommands } from "~/shared/constants/commands";
+import { ModeToggle } from "./components/mode-toggle";
+import { ThemeProvider } from "./components/theme-provider";
+import { TitleBar } from "./components/TitleBar";
 import { SettingsPage } from "./features/settings/SettingsPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
 
@@ -19,13 +22,12 @@ const MainPage: React.FC = () => {
   }, []);
 
   return (
-    <div
-      className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-6"
-      style={{ WebkitAppRegion: "drag" }}
-    >
+    <div className="min-h-screen bg-gradient-to-br from-indigo-500 to-purple-600 flex items-center justify-center p-6 pt-14 relative">
+      <div className="absolute top-10 right-4">
+        <ModeToggle />
+      </div>
       <div
         className="max-w-md w-full bg-white rounded-xl shadow-2xl overflow-hidden"
-        style={{ WebkitAppRegion: "no-drag" }}
       >
         <div className="p-8">
           <div className="flex items-center justify-center w-16 h-16 bg-indigo-100 text-indigo-500 rounded-full mx-auto mb-4">
@@ -96,10 +98,13 @@ const MainPage: React.FC = () => {
 
 const App: React.FC = () => {
   return (
-    <Routes>
-      <Route path="/" element={<MainPage />} />
-      <Route path="/settings" element={<SettingsPage />} />
-    </Routes>
+    <ThemeProvider>
+      <TitleBar />
+      <Routes>
+        <Route path="/" element={<MainPage />} />
+        <Route path="/settings" element={<SettingsPage />} />
+      </Routes>
+    </ThemeProvider>
   );
 };
 

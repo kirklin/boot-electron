@@ -9,6 +9,7 @@ import { EnvironmentService } from "./features/environment/environment-service";
 import { LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
 import { SettingsService } from "./features/settings/settings-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
+import { ThemeMainService } from "./features/theme/theme-main-service";
 import { AuxiliaryWindowsMainService } from "./features/windows/auxiliary-windows-main-service";
 import { LayoutMainService } from "./features/windows/layout-main-service";
 import { WindowsMainService } from "./features/windows/windows-main-service";
@@ -36,6 +37,7 @@ app.on("ready", async () => {
   container.register(ServiceIdentifiers.ISettingsService, { useClass: SettingsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IShortcutsService, { useClass: ShortcutsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ICommandService, { useClass: CommandsService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.IThemeService, { useClass: ThemeMainService }, { lifecycle: Lifecycle.Singleton });
 
   // Resolve services
   const shortcutsService = container.resolve<ShortcutsService>(ServiceIdentifiers.IShortcutsService);
@@ -50,6 +52,7 @@ app.on("ready", async () => {
   disposables.add(container.resolve<CommandsService>(ServiceIdentifiers.ICommandService));
   disposables.add(container.resolve<AuxiliaryWindowsMainService>(ServiceIdentifiers.IAuxiliaryWindowsMainService));
   disposables.add(container.resolve<LayoutMainService>(ServiceIdentifiers.ILayoutMainService));
+  disposables.add(container.resolve<ThemeMainService>(ServiceIdentifiers.IThemeService));
 
   // Initialize services
   await shortcutsService.initialize();

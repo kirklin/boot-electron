@@ -3,6 +3,7 @@ import { registerSettingsIpc } from "~/main/features/settings/settings-ipc";
 import { Disposable } from "~/shared/lifecycle";
 import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
+import { registerThemeIpc } from "./features/theme/theme-ipc";
 
 export class IpcRouter extends Disposable {
   initialize() {
@@ -17,6 +18,9 @@ export class IpcRouter extends Disposable {
 
     const commandsIpcDisposable = registerCommandsIpc();
     this._register(commandsIpcDisposable);
+
+    const themeIpcDisposable = registerThemeIpc();
+    this._register(themeIpcDisposable);
 
     console.log("IPC Router Initialized");
   }

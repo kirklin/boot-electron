@@ -11,4 +11,11 @@ export const IpcChannels = {
 
   // Commands
   COMMANDS_EXECUTE: "commands:execute",
+
+  // Theme
+  Theme: {
+    SetTheme: "theme:set-theme",
+    GetTheme: "theme:get-theme",
+    OnThemeChanged: "theme:on-theme-changed",
+  },
 };

@@ -10,4 +10,5 @@ export const ServiceIdentifiers = {
   IShortcutsService: Symbol.for("IShortcutsService"),
   ICommandService: Symbol.for("ICommandService"),
   IWindowsMainService: Symbol.for("IWindowsMainService"),
+  IThemeService: Symbol.for("IThemeService"),
 };
