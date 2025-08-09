@@ -6,11 +6,13 @@ import { BaseWindow } from "./base-window";
 
 export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
   readonly parentId: number;
+  readonly key?: string;
 
-  constructor(parent: BrowserWindow) {
+  constructor(parent: BrowserWindow, key?: string) {
     super();
 
     this.parentId = parent.id;
+    this.key = key;
     this._win = new BrowserWindow({
       width: 580,
       height: 640,

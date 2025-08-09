@@ -5,7 +5,9 @@ import { Disposable, DisposableMap } from "~/shared/lifecycle";
 import { AuxiliaryWindow } from "../window/auxiliary-window";
 
 export interface IOpenAuxiliaryWindowOptions {
+  key?: string;
   route?: string;
+  focusIfOpened?: boolean;
   openDevTools?: boolean;
 }
 
@@ -26,12 +28,21 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
   }
 
   async open(options?: IOpenAuxiliaryWindowOptions): Promise<IAuxiliaryWindow | undefined> {
+    if (options?.focusIfOpened && options.key) {
+      for (const window of this.windows.values()) {
+        if (window.key === options.key) {
+          window.focus();
+          return window;
+        }
+      }
+    }
+
     const parent = BrowserWindow.getFocusedWindow();
     if (!parent) {
       return undefined;
     }
 
-    const newWindow = new AuxiliaryWindow(parent);
+    const newWindow = new AuxiliaryWindow(parent, options?.key);
     this.windows.set(newWindow.id, newWindow);
 
     newWindow.onDidClose(() => {

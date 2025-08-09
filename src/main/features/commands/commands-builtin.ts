@@ -18,7 +18,11 @@ export function registerBuiltinCommands(): void {
     windowsMainService.open();
   });
   CommandsRegistry.registerCommand(BuiltinCommands.OPEN_CONFIGURATION_WINDOW, async () => {
-    const window = await auxiliaryWindowsMainService.open({ route: "/configuration" });
+    const window = await auxiliaryWindowsMainService.open({
+      key: "configuration",
+      route: "/configuration",
+      focusIfOpened: true,
+    });
     if (window) {
       layoutMainService.snapToParent(window.id, "right");
     }

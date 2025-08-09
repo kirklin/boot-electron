@@ -31,4 +31,5 @@ export interface IApplicationWindow extends IBaseWindow {
 
 export interface IAuxiliaryWindow extends IBaseWindow {
   readonly parentId: number;
+  readonly key?: string;
 }
