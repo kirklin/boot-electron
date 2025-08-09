@@ -14,7 +14,9 @@ export function registerBuiltinCommands(): void {
   const layoutMainService = container.resolve<ILayoutMainService>(ServiceIdentifiers.ILayoutMainService);
 
   CommandsRegistry.registerCommand(BuiltinCommands.QUIT, () => app.quit());
-  CommandsRegistry.registerCommand(BuiltinCommands.CREATE_NEW_WINDOW, () => windowsMainService.open());
+  CommandsRegistry.registerCommand(BuiltinCommands.CREATE_NEW_WINDOW, () => {
+    windowsMainService.open();
+  });
   CommandsRegistry.registerCommand(BuiltinCommands.OPEN_SETTINGS_WINDOW, async () => {
     const window = await auxiliaryWindowsMainService.open({ route: "/settings" });
     if (window) {
