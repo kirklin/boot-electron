@@ -50,9 +50,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
   }
 
   async setTheme(theme: Theme): Promise<void> {
-    const config = await this.configurationService.getConfiguration();
-    config.theme = theme;
-    await this.configurationService.saveConfiguration(config);
+    await this.configurationService.saveConfiguration({ theme });
   }
 
   async getTheme(): Promise<Theme> {
