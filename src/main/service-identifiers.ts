@@ -6,7 +6,7 @@ export const ServiceIdentifiers = {
 
   // Feature services
   IEnvironmentService: Symbol.for("IEnvironmentService"),
-  ISettingsService: Symbol.for("ISettingsService"),
+  IConfigurationService: Symbol.for("IConfigurationService"),
   IShortcutsService: Symbol.for("IShortcutsService"),
   ICommandService: Symbol.for("ICommandService"),
   IWindowsMainService: Symbol.for("IWindowsMainService"),

@@ -1,3 +1,3 @@
-export interface AppSettings {
+export interface AppConfiguration {
   theme: "light" | "dark" | "system";
 }

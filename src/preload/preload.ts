@@ -1,14 +1,14 @@
 import { contextBridge } from "electron";
 import { commandsApi } from "./apis/commands-api";
+import { configurationApi } from "./apis/configuration-api";
 import { environmentApi } from "./apis/environment-api";
-import { settingsApi } from "./apis/settings-api";
 import { shortcutsApi } from "./apis/shortcuts-api";
 import { themeApi } from "./apis/theme-api";
 
 const api = {
   commands: commandsApi,
   environment: environmentApi,
-  settings: settingsApi,
+  configuration: configurationApi,
   shortcuts: shortcutsApi,
   theme: themeApi,
 };

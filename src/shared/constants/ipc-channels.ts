@@ -1,7 +1,8 @@
 export const IpcChannels = {
-  // Settings
-  GET_SETTINGS: "settings:get",
-  SAVE_SETTINGS: "settings:save",
+  // Configuration
+  GET_CONFIGURATION: "configuration:get",
+  SAVE_CONFIGURATION: "configuration:save",
+  ON_DID_CHANGE_CONFIGURATION: "configuration:on-did-change",
 
   // Environment
   GET_ENVIRONMENT: "environment:get",

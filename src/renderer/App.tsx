@@ -5,7 +5,7 @@ import { BuiltinCommands } from "~/shared/constants/commands";
 import { ModeToggle } from "./components/mode-toggle";
 import { ThemeProvider } from "./components/theme-provider";
 import { TitleBar } from "./components/TitleBar";
-import { SettingsPage } from "./features/settings/SettingsPage";
+import { ConfigurationPage } from "./features/settings/ConfigurationPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
 
 interface EnvironmentInfo {
@@ -74,10 +74,10 @@ const MainPage: React.FC = () => {
             <Button
               variant="secondary"
               onClick={() => {
-                window.api.commands.executeCommand(BuiltinCommands.OPEN_SETTINGS_WINDOW);
+                window.api.commands.executeCommand(BuiltinCommands.OPEN_CONFIGURATION_WINDOW);
               }}
             >
-              Open Settings
+              Open Configuration
             </Button>
           </div>
           <div className="p-8 border-t border-gray-200">
@@ -102,7 +102,7 @@ const App: React.FC = () => {
       <TitleBar />
       <Routes>
         <Route path="/" element={<MainPage />} />
-        <Route path="/settings" element={<SettingsPage />} />
+        <Route path="/configuration" element={<ConfigurationPage />} />
       </Routes>
     </ThemeProvider>
   );

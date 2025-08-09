@@ -7,7 +7,7 @@ import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
 import { LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
-import { SettingsService } from "./features/settings/settings-service";
+import { ConfigurationService } from "./features/settings/configuration-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
 import { ThemeMainService } from "./features/theme/theme-main-service";
 import { AuxiliaryWindowsMainService } from "./features/windows/auxiliary-windows-main-service";
@@ -34,7 +34,7 @@ app.on("ready", async () => {
   container.register(ServiceIdentifiers.IAuxiliaryWindowsMainService, { useClass: AuxiliaryWindowsMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IEnvironmentService, { useClass: EnvironmentService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ILayoutMainService, { useClass: LayoutMainService }, { lifecycle: Lifecycle.Singleton });
-  container.register(ServiceIdentifiers.ISettingsService, { useClass: SettingsService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.IConfigurationService, { useClass: ConfigurationService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IShortcutsService, { useClass: ShortcutsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ICommandService, { useClass: CommandsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IThemeService, { useClass: ThemeMainService }, { lifecycle: Lifecycle.Singleton });
@@ -48,7 +48,7 @@ app.on("ready", async () => {
   disposables.add(windowsMainService);
   disposables.add(shortcutsService);
   disposables.add(container.resolve<EnvironmentService>(ServiceIdentifiers.IEnvironmentService));
-  disposables.add(container.resolve<SettingsService>(ServiceIdentifiers.ISettingsService));
+  disposables.add(container.resolve<ConfigurationService>(ServiceIdentifiers.IConfigurationService));
   disposables.add(container.resolve<CommandsService>(ServiceIdentifiers.ICommandService));
   disposables.add(container.resolve<AuxiliaryWindowsMainService>(ServiceIdentifiers.IAuxiliaryWindowsMainService));
   disposables.add(container.resolve<LayoutMainService>(ServiceIdentifiers.ILayoutMainService));

@@ -7,6 +7,7 @@ import {
   DropdownMenuItem,
   DropdownMenuTrigger,
 } from "~/renderer/components/ui/dropdown-menu";
+
 import { ColorScheme } from "~/shared/theme";
 
 export function ModeToggle() {

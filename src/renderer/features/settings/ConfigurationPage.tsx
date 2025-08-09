@@ -1,4 +1,4 @@
-import type { AppSettings } from "~/shared/types/settings";
+import type { AppConfiguration } from "~/shared/types/configuration";
 import React, { useEffect, useState } from "react";
 
 interface EnvironmentInfo {
@@ -10,31 +10,34 @@ interface EnvironmentInfo {
   electronVersion: string;
 }
 
-export const SettingsPage: React.FC = () => {
-  const [settings, setSettings] = useState<AppSettings | null>(null);
+export const ConfigurationPage: React.FC = () => {
+  const [configuration, setConfiguration] = useState<AppConfiguration | null>(null);
   const [envInfo, setEnvInfo] = useState<EnvironmentInfo | null>(null);
 
   useEffect(() => {
-    window.api.settings.get().then(setSettings);
+    window.api.configuration.get().then(setConfiguration);
     window.api.environment.getEnvironment().then(setEnvInfo);
+
+    const disposable = window.api.configuration.onDidUpdate(setConfiguration);
+    return () => disposable.dispose();
   }, []);
 
   const handleThemeChange = (event: React.ChangeEvent<HTMLSelectElement>) => {
-    const newTheme = event.target.value as AppSettings["theme"];
-    if (settings) {
-      const newSettings = { ...settings, theme: newTheme };
-      setSettings(newSettings);
-      window.api.settings.save(newSettings);
+    const newTheme = event.target.value as AppConfiguration["theme"];
+    if (configuration) {
+      const newConfiguration = { ...configuration, theme: newTheme };
+      // The UI will be updated by the onDidUpdate listener
+      window.api.configuration.save(newConfiguration);
     }
   };
 
-  if (!settings || !envInfo) {
+  if (!configuration || !envInfo) {
     return <div>Loading...</div>;
   }
 
   return (
     <div className="p-4">
-      <h2 className="text-xl font-bold mb-4">Settings</h2>
+      <h2 className="text-xl font-bold mb-4">Configuration</h2>
       <div className="space-y-4">
         <div>
           <label htmlFor="theme-select" className="block text-sm font-medium text-gray-700">
@@ -42,7 +45,7 @@ export const SettingsPage: React.FC = () => {
           </label>
           <select
             id="theme-select"
-            value={settings.theme}
+            value={configuration.theme}
             onChange={handleThemeChange}
             className="mt-1 block w-full pl-3 pr-10 py-2 text-base border-gray-300 focus:outline-none focus:ring-indigo-500 focus:border-indigo-500 sm:text-sm rounded-md"
           >

@@ -1,23 +1,46 @@
-import type { Theme } from "~/shared/theme";
+import type { IConfigurationService } from "../settings/configuration-service";
+import type { AppConfiguration } from "~/shared/types/configuration";
 import { BrowserWindow, nativeTheme } from "electron";
+import { inject, singleton } from "tsyringe";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { IpcChannels } from "~/shared/constants/ipc-channels";
 import { Disposable } from "~/shared/lifecycle";
+
+type Theme = AppConfiguration["theme"];
 
 export interface IThemeMainService {
   setTheme: (theme: Theme) => Promise<void>;
   getTheme: () => Promise<Theme>;
 }
 
+@singleton()
 export class ThemeMainService extends Disposable implements IThemeMainService {
-  constructor() {
+  constructor(
+    @inject(ServiceIdentifiers.IConfigurationService) private readonly configurationService: IConfigurationService,
+  ) {
     super();
     this.initialize();
   }
 
   private initialize() {
+    // Listen for system theme changes
     nativeTheme.on("updated", async () => {
-      this.notifyThemeChanged(await this.getTheme());
+      const config = await this.configurationService.getConfiguration();
+      // Only notify if the current theme is 'system'
+      if (config.theme === "system") {
+        this.notifyThemeChanged(await this.getTheme());
+      }
     });
+
+    // Listen for configuration changes
+    this._register(this.configurationService.onDidChangeConfiguration((config) => {
+      this.applyTheme(config.theme);
+      this.notifyThemeChanged(config.theme);
+    }));
+  }
+
+  private applyTheme(theme: Theme) {
+    nativeTheme.themeSource = theme;
   }
 
   private notifyThemeChanged(theme: Theme) {
@@ -27,10 +50,13 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
   }
 
   async setTheme(theme: Theme): Promise<void> {
-    nativeTheme.themeSource = theme;
+    const config = await this.configurationService.getConfiguration();
+    config.theme = theme;
+    await this.configurationService.saveConfiguration(config);
   }
 
   async getTheme(): Promise<Theme> {
-    return nativeTheme.themeSource as Theme;
+    const config = await this.configurationService.getConfiguration();
+    return config.theme;
   }
 }

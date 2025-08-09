@@ -1,5 +1,5 @@
 import { registerCommandsIpc } from "~/main/features/commands/commands-ipc";
-import { registerSettingsIpc } from "~/main/features/settings/settings-ipc";
+import { registerConfigurationIpc } from "~/main/features/settings/configuration-ipc";
 import { Disposable } from "~/shared/lifecycle";
 import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
@@ -7,8 +7,8 @@ import { registerThemeIpc } from "./features/theme/theme-ipc";
 
 export class IpcRouter extends Disposable {
   initialize() {
-    const settingsIpcDisposable = registerSettingsIpc();
-    this._register(settingsIpcDisposable);
+    const configurationIpcDisposable = registerConfigurationIpc();
+    this._register(configurationIpcDisposable);
 
     const environmentIpcDisposable = registerEnvironmentIpc();
     this._register(environmentIpcDisposable);
