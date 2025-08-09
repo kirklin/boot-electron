@@ -9,6 +9,8 @@ export interface IBaseWindow extends IDisposable {
   readonly onDidUnmaximize: Event<void>;
   readonly onDidEnterFullScreen: Event<void>;
   readonly onDidLeaveFullScreen: Event<void>;
+  readonly onDidChangeAlwaysOnTop: Event<boolean>;
+  readonly onDidTriggerSystemContextMenu: Event<{ x: number; y: number }>;
 
   // Properties
   readonly id: number;

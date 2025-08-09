@@ -20,6 +20,12 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
 
   private readonly _onDidLeaveFullScreen = this._register(new Emitter<void>());
   readonly onDidLeaveFullScreen: Event<void> = this._onDidLeaveFullScreen.event;
+
+  private readonly _onDidChangeAlwaysOnTop = this._register(new Emitter<boolean>());
+  readonly onDidChangeAlwaysOnTop: Event<boolean> = this._onDidChangeAlwaysOnTop.event;
+
+  private readonly _onDidTriggerSystemContextMenu = this._register(new Emitter<{ x: number; y: number }>());
+  readonly onDidTriggerSystemContextMenu: Event<{ x: number; y: number }> = this._onDidTriggerSystemContextMenu.event;
   // #endregion
 
   // #region Properties
@@ -59,6 +65,8 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
     this._win.on("unmaximize", () => this._onDidUnmaximize.fire());
     this._win.on("enter-full-screen", () => this._onDidEnterFullScreen.fire());
     this._win.on("leave-full-screen", () => this._onDidLeaveFullScreen.fire());
+    this._win.on("always-on-top-changed", (_event, isAlwaysOnTop) => this._onDidChangeAlwaysOnTop.fire(isAlwaysOnTop));
+    this._win.on("system-context-menu", (_event, { x, y }) => this._onDidTriggerSystemContextMenu.fire({ x, y }));
     this._win.on("closed", () => {
       this._onDidClose.fire();
       this.dispose();

@@ -1,3 +1,4 @@
+import type { BrowserWindowConstructorOptions } from "electron";
 import type { IAuxiliaryWindow } from "./window";
 import path from "node:path";
 import { BrowserWindow } from "electron";
@@ -8,22 +9,17 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
   readonly parentId: number;
   readonly key?: string;
 
-  constructor(parent: BrowserWindow, key?: string) {
+  constructor(parent: BrowserWindow, options: BrowserWindowConstructorOptions, key?: string) {
     super();
 
     this.parentId = parent.id;
     this.key = key;
     this._win = new BrowserWindow({
-      width: 580,
-      height: 640,
+      ...options,
       webPreferences: {
         preload: path.join(__dirname, "/preload.js"),
       },
       parent,
-      skipTaskbar: true,
-      modal: false,
-      frame: false,
-      titleBarStyle: "hidden",
     });
     this._lastFocusTime = Date.now();
 

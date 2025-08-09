@@ -1,7 +1,7 @@
 import type { IAuxiliaryWindowsMainService } from "~/main/features/windows/auxiliary-windows-main-service";
 import type { ILayoutMainService } from "~/main/features/windows/layout-main-service";
 import type { IWindowsMainService } from "~/main/features/windows/windows-main-service";
-import { app, BrowserWindow } from "electron";
+import { app } from "electron";
 import { container } from "tsyringe";
 
 import { CommandsRegistry } from "~/main/features/commands/commands-registry";
@@ -29,16 +29,28 @@ export function registerBuiltinCommands(): void {
   });
 
   CommandsRegistry.registerCommand(BuiltinCommands.TOGGLE_DEV_TOOLS, () => {
-    const focusedWindow = BrowserWindow.getFocusedWindow();
-    if (focusedWindow) {
-      focusedWindow.webContents.toggleDevTools();
+    const focusedMain = windowsMainService.getFocusedWindow();
+    if (focusedMain) {
+      focusedMain.openDevTools();
+      return;
+    }
+
+    const focusedAux = auxiliaryWindowsMainService.getFocusedWindow();
+    if (focusedAux) {
+      focusedAux.openDevTools();
     }
   });
 
   CommandsRegistry.registerCommand(BuiltinCommands.RELOAD, () => {
-    const focusedWindow = BrowserWindow.getFocusedWindow();
-    if (focusedWindow) {
-      focusedWindow.reload();
+    const focusedMain = windowsMainService.getFocusedWindow();
+    if (focusedMain) {
+      focusedMain.reload();
+      return;
+    }
+
+    const focusedAux = auxiliaryWindowsMainService.getFocusedWindow();
+    if (focusedAux) {
+      focusedAux.reload();
     }
   });
 }
