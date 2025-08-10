@@ -1,5 +1,6 @@
 import React from "react";
 import { Route, Routes } from "react-router-dom";
+import { Toaster } from "~/renderer/components/ui/sonner";
 import { ThemeProvider } from "./components/theme-provider";
 import { ConfigurationPage } from "./features/settings/ConfigurationPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
@@ -16,6 +17,7 @@ const App: React.FC = () => {
         </Route>
         <Route path="/configuration" element={<ConfigurationPage />} />
       </Routes>
+      <Toaster />
     </ThemeProvider>
   );
 };
