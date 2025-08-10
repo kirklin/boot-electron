@@ -1,5 +1,4 @@
 import type { BrowserWindow } from "electron";
-import type { UnloadReason } from "../lifecycle/lifecycle-main-service";
 import type { IBaseWindow } from "./window";
 import type { Event } from "~/shared/event";
 import { Emitter } from "~/shared/event";
@@ -97,9 +96,4 @@ export abstract class BaseWindow extends Disposable implements IBaseWindow {
   }
 
   abstract load(route?: string): void;
-
-  async onBeforeUnload(_reason: UnloadReason): Promise<boolean> {
-    // TODO: ipc call to renderer to check for veto
-    return false; // No veto
-  }
 }

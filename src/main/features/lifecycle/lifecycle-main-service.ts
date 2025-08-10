@@ -1,6 +1,6 @@
 import type { IApplicationWindow, IAuxiliaryWindow } from "../window/window";
 import type { Event } from "~/shared/event";
-import { app } from "electron";
+import { app, BrowserWindow, ipcMain } from "electron";
 import { singleton } from "tsyringe";
 import { Barrier } from "~/shared/async";
 import { Emitter } from "~/shared/event";
@@ -115,6 +115,12 @@ export interface ILifecycleMainService {
   phase: LifecycleMainPhase;
 
   /**
+   * @zh 程序是否被请求退出。
+   * @en Will be true if the program was requested to quit.
+   */
+  readonly quitRequested: boolean;
+
+  /**
    * @zh 在应用关闭前触发，此时仍可取消关闭。
    * @en Fired before shutting down. The shutdown can still be vetoed.
    */
@@ -148,6 +154,8 @@ export interface ILifecycleMainService {
    * @zh 卸载一个窗口，会触发相应的生命周期事件。
    * @en Unloads a window, triggering the corresponding lifecycle events.
    */
+  reload: (window: IApplicationWindow) => Promise<void>;
+
   unload: (window: IApplicationWindow, reason: UnloadReason) => Promise<boolean>;
 
   /**
@@ -203,6 +211,7 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
   }
 
   private windowToCloseRequest = new Set<number>();
+  private oneTimeListenerTokenGenerator = 0;
   private windowCounter = 0;
 
   private pendingQuitPromise: Promise<boolean> | undefined = undefined;
@@ -233,6 +242,7 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 
       // On macOS, if there are no windows open, we can immediately proceed with shutdown.
       if (isMacintosh && this.windowCounter === 0) {
+        console.log("LifecycleMainService#before-quit: no windows open, quitting immediately");
         this.fireOnWillShutdown(ShutdownReason.QUIT);
       }
     };
@@ -242,6 +252,9 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
     // On Windows and Linux, this means we should quit the app.
     // On macOS, the app should only quit if a quit was explicitly requested.
     const windowAllClosedListener = () => {
+      console.log(
+        `LifecycleMainService#window-all-closed: quitRequested=${this._quitRequested}, isMacintosh=${isMacintosh}`,
+      );
       if (this._quitRequested || !isMacintosh) {
         app.quit();
       }
@@ -252,21 +265,22 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
     // We prevent the default behavior to allow for asynchronous cleanup.
     app.once("will-quit", (e) => {
       e.preventDefault();
+      console.log("LifecycleMainService#will-quit: running shutdown sequence");
 
       const shutdownPromise = this.fireOnWillShutdown(ShutdownReason.QUIT);
 
-      shutdownPromise.finally(() => {
+      shutdownPromise.finally(async () => {
         this.resolvePendingQuitPromise(false); // No veto at this point
 
         // Cleanup listeners and quit for real
         app.removeListener("before-quit", beforeQuitListener);
         app.removeListener("window-all-closed", windowAllClosedListener);
-        app.quit();
+        app.exit();
       });
     });
   }
 
-  private fireOnWillShutdown(reason: ShutdownReason): Promise<void> {
+  async fireOnWillShutdown(reason: ShutdownReason): Promise<void> {
     if (this.pendingWillShutdownPromise) {
       return this.pendingWillShutdownPromise;
     }
@@ -341,8 +355,8 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
 
     window.onDidClose(() => {
       this.windowCounter--;
-      if (this.windowCounter === 0 && (!isMacintosh || this._quitRequested)) {
-        this.fireOnWillShutdown(ShutdownReason.QUIT);
+      if (this.windowCounter === 0 && !isMacintosh) {
+        app.quit();
       }
     });
   }
@@ -364,6 +378,13 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
     });
   }
 
+  async reload(window: IApplicationWindow): Promise<void> {
+    const veto = await this.unload(window, UnloadReason.RELOAD);
+    if (!veto) {
+      window.reload();
+    }
+  }
+
   unload(window: IApplicationWindow, reason: UnloadReason): Promise<boolean> {
     const pendingUnloadPromise = this.mapWindowIdToPendingUnload.get(window.id);
     if (pendingUnloadPromise) {
@@ -379,10 +400,13 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
   }
 
   private async doUnload(window: IApplicationWindow, reason: UnloadReason): Promise<boolean> {
+    if (!window.isReady) {
+      return false;
+    }
+
     const windowUnloadReason = this._quitRequested ? UnloadReason.QUIT : reason;
 
-    const veto = await window.onBeforeUnload(windowUnloadReason);
-
+    const veto = await this.onBeforeUnloadWindowInRenderer(window, windowUnloadReason);
     if (veto) {
       return this.handleWindowUnloadVeto(veto);
     }
@@ -409,6 +433,22 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
     }
   }
 
+  private onBeforeUnloadWindowInRenderer(
+    window: IApplicationWindow,
+    reason: UnloadReason,
+  ): Promise<boolean> {
+    return new Promise<boolean>((resolve) => {
+      const oneTimeEventToken = this.oneTimeListenerTokenGenerator++;
+      const okChannel = `app:ok-unload-${oneTimeEventToken}`;
+      const cancelChannel = `app:cancel-unload-${oneTimeEventToken}`;
+
+      ipcMain.once(okChannel, () => resolve(false));
+      ipcMain.once(cancelChannel, () => resolve(true));
+
+      window.send("app:on-before-unload", { okChannel, cancelChannel, reason });
+    });
+  }
+
   quit(): Promise<boolean> {
     if (this.pendingQuitPromise) {
       return this.pendingQuitPromise;
@@ -423,12 +463,19 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
   }
 
   async relaunch(): Promise<void> {
-    app.relaunch();
-    await this.quit();
+    const veto = await this.quit();
+    if (!veto) {
+      app.relaunch();
+    }
   }
 
   async kill(code?: number): Promise<void> {
     await this.fireOnWillShutdown(ShutdownReason.KILL);
+
+    for (const window of BrowserWindow.getAllWindows()) {
+      window.destroy();
+    }
+
     app.exit(code);
   }
 }

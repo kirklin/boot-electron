@@ -26,11 +26,13 @@ export interface IBaseWindow extends IDisposable {
   toggleFullScreen: () => void;
   getBounds: () => Electron.Rectangle;
   openDevTools: () => void;
-  onBeforeUnload: (reason: UnloadReason) => Promise<boolean>;
 }
 
 export interface IApplicationWindow extends IBaseWindow {
-  // Currently no specific methods, but defines the type.
+  readonly isReady: boolean;
+  ready: () => Promise<IApplicationWindow>;
+  setReady: () => void;
+  send: (channel: string, ...args: any[]) => void;
 }
 
 export interface IAuxiliaryWindow extends IBaseWindow {
