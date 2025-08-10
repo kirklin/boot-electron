@@ -4,6 +4,7 @@ import { Disposable } from "~/shared/lifecycle";
 import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
 import { registerThemeIpc } from "./features/theme/theme-ipc";
+import { registerLayoutIpc } from "./features/windows/layout-ipc";
 
 export class IpcRouter extends Disposable {
   initialize() {
@@ -21,6 +22,9 @@ export class IpcRouter extends Disposable {
 
     const themeIpcDisposable = registerThemeIpc();
     this._register(themeIpcDisposable);
+
+    const layoutIpcDisposable = registerLayoutIpc();
+    this._register(layoutIpcDisposable);
 
     console.log("IPC Router Initialized");
   }

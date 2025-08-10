@@ -1,3 +1,4 @@
+import type { Rectangle } from "electron";
 import type { IAuxiliaryWindowsMainService } from "./auxiliary-windows-main-service";
 import type { IWindowsMainService } from "./windows-main-service";
 import { inject, singleton } from "tsyringe";
@@ -10,6 +11,9 @@ export interface ILayoutMainService {
   readonly _serviceBrand: undefined;
 
   snapToParent: (windowId: number, position: WindowSnapPosition) => void;
+  moveWindow: (windowId: number, dx: number, dy: number) => void;
+  setWindowPosition: (windowId: number, x: number, y: number) => void;
+  setWindowBounds: (windowId: number, bounds: Partial<Rectangle>) => void;
 }
 
 @singleton()
@@ -63,5 +67,39 @@ export class LayoutMainService extends Disposable implements ILayoutMainService 
       width: windowBounds.width,
       height: windowBounds.height,
     });
+  }
+
+  moveWindow(windowId: number, dx: number, dy: number): void {
+    const window
+      = this.windowsMainService.getWindow(windowId) ?? this.auxiliaryWindowsMainService.getWindow(windowId);
+
+    if (!window || !window.win) {
+      return;
+    }
+
+    const [currentX, currentY] = window.win.getPosition();
+    window.win.setPosition(currentX + dx, currentY + dy);
+  }
+
+  setWindowPosition(windowId: number, x: number, y: number): void {
+    const window
+      = this.windowsMainService.getWindow(windowId) ?? this.auxiliaryWindowsMainService.getWindow(windowId);
+
+    if (!window || !window.win) {
+      return;
+    }
+
+    window.win.setPosition(x, y);
+  }
+
+  setWindowBounds(windowId: number, bounds: Partial<Rectangle>): void {
+    const window
+      = this.windowsMainService.getWindow(windowId) ?? this.auxiliaryWindowsMainService.getWindow(windowId);
+
+    if (!window || !window.win) {
+      return;
+    }
+
+    window.win.setBounds(bounds);
   }
 }

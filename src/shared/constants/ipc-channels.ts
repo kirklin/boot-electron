@@ -19,4 +19,11 @@ export const IpcChannels = {
     GetTheme: "theme:get-theme",
     OnThemeChanged: "theme:on-theme-changed",
   },
+
+  // Layout
+  Layout: {
+    MoveWindow: "layout:move-window",
+    SetWindowPosition: "layout:set-window-position",
+    SetWindowBounds: "layout:set-window-bounds",
+  },
 };
