@@ -6,7 +6,7 @@ import { DisposableStore } from "../shared/lifecycle";
 import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
-import { LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
+import { LifecycleMainPhase, LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
 import { ConfigurationService } from "./features/settings/configuration-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
 import { StorageService } from "./features/storage/storage-service";
@@ -42,11 +42,12 @@ app.on("ready", async () => {
   container.register(ServiceIdentifiers.IStorageService, { useClass: StorageService }, { lifecycle: Lifecycle.Singleton });
 
   // Resolve services
+  const lifecycleMainService = container.resolve<LifecycleMainService>(ServiceIdentifiers.ILifecycleMainService);
   const shortcutsService = container.resolve<ShortcutsService>(ServiceIdentifiers.IShortcutsService);
   const windowsMainService = container.resolve<WindowsMainService>(ServiceIdentifiers.IWindowsMainService);
 
   // Add all services that need to be disposed to the disposable store
-  disposables.add(container.resolve<LifecycleMainService>(ServiceIdentifiers.ILifecycleMainService));
+  disposables.add(lifecycleMainService);
   disposables.add(windowsMainService);
   disposables.add(shortcutsService);
   disposables.add(container.resolve<EnvironmentService>(ServiceIdentifiers.IEnvironmentService));
@@ -66,7 +67,11 @@ app.on("ready", async () => {
   disposables.add(ipcRouter);
   ipcRouter.initialize();
 
+  lifecycleMainService.phase = LifecycleMainPhase.Ready;
+
   await windowsMainService.open();
+
+  lifecycleMainService.phase = LifecycleMainPhase.AfterWindowOpen;
 
   // Register all shortcuts after initialization
   shortcutsService.registerAll();
@@ -75,11 +80,14 @@ app.on("ready", async () => {
 // Quit when all windows are closed, except on macOS. There, it's common
 // for applications and their menu bar to stay active until the user quits
 // explicitly with Cmd + Q.
-app.on("window-all-closed", () => {
-  if (process.platform !== "darwin") {
-    app.quit();
-  }
-});
+//
+// @zh: 此listener已被新的 LifecycleMainService 接管，它会根据平台和退出请求来决定是否退出应用。
+// @en: This listener is now handled by the new LifecycleMainService, which decides whether to quit the app based on the platform and quit requests.
+// app.on("window-all-closed", () => {
+//   if (process.platform !== "darwin") {
+//     app.quit();
+//   }
+// });
 
 app.on("activate", () => {
   // On OS X it's common to re-create a window in the app when the

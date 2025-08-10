@@ -1,4 +1,5 @@
 import type { BrowserWindow } from "electron";
+import type { UnloadReason } from "../lifecycle/lifecycle-main-service";
 import type { Event } from "~/shared/event";
 import type { IDisposable } from "~/shared/lifecycle";
 
@@ -25,6 +26,7 @@ export interface IBaseWindow extends IDisposable {
   toggleFullScreen: () => void;
   getBounds: () => Electron.Rectangle;
   openDevTools: () => void;
+  onBeforeUnload: (reason: UnloadReason) => Promise<boolean>;
 }
 
 export interface IApplicationWindow extends IBaseWindow {

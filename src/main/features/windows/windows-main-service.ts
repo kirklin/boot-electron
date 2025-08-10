@@ -1,8 +1,10 @@
 import type { WebContents } from "electron";
+import type { ILifecycleMainService } from "../lifecycle/lifecycle-main-service";
 import type { IApplicationWindow } from "../window/window";
 import type { Event } from "~/shared/event";
 import { BrowserWindow } from "electron";
-import { singleton } from "tsyringe";
+import { inject, singleton } from "tsyringe";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { Emitter } from "~/shared/event";
 import { Disposable, DisposableMap } from "~/shared/lifecycle";
 import { ApplicationWindow } from "../window/application-window";
@@ -66,7 +68,7 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
 
   private readonly windows = this._register(new DisposableMap<number, IApplicationWindow>());
 
-  constructor() {
+  constructor(@inject(ServiceIdentifiers.ILifecycleMainService) private readonly lifecycleMainService: ILifecycleMainService) {
     super();
   }
 
@@ -154,6 +156,8 @@ export class WindowsMainService extends Disposable implements IWindowsMainServic
     window.onDidUnmaximize(() => this._onDidUnmaximizeWindow.fire(window));
     window.onDidEnterFullScreen(() => this._onDidChangeFullScreen.fire({ window, fullscreen: true }));
     window.onDidLeaveFullScreen(() => this._onDidChangeFullScreen.fire({ window, fullscreen: false }));
+
+    this.lifecycleMainService.registerWindow(window);
 
     window.onDidClose(() => {
       this._onDidDestroyWindow.fire(window);

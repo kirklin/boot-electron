@@ -1,8 +1,10 @@
 import type { BrowserWindowConstructorOptions, WebContents } from "electron";
+import type { ILifecycleMainService } from "../lifecycle/lifecycle-main-service";
 import type { IAuxiliaryWindow } from "../window/window";
 import type { Event } from "~/shared/event";
 import { BrowserWindow } from "electron";
-import { singleton } from "tsyringe";
+import { inject, singleton } from "tsyringe";
+import { ServiceIdentifiers } from "~/main/service-identifiers";
 import { Emitter } from "~/shared/event";
 import { Disposable, DisposableMap } from "~/shared/lifecycle";
 import { AuxiliaryWindow } from "../window/auxiliary-window";
@@ -55,7 +57,7 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
 
   private readonly windows = this._register(new DisposableMap<number, IAuxiliaryWindow>());
 
-  constructor() {
+  constructor(@inject(ServiceIdentifiers.ILifecycleMainService) private readonly lifecycleMainService: ILifecycleMainService) {
     super();
   }
 
@@ -79,6 +81,8 @@ export class AuxiliaryWindowsMainService extends Disposable implements IAuxiliar
     this.windows.set(newWindow.id, newWindow);
 
     this.registerWindowListeners(newWindow);
+
+    this.lifecycleMainService.registerAuxiliaryWindow(newWindow);
 
     newWindow.load(options?.route);
     newWindow.focus();
