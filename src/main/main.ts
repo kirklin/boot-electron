@@ -1,8 +1,9 @@
 import "reflect-metadata";
-import { app, BrowserWindow } from "electron";
+import { app, BrowserWindow, desktopCapturer, session } from "electron";
 import started from "electron-squirrel-startup";
 import { container, Lifecycle } from "tsyringe";
 import { DisposableStore } from "../shared/lifecycle";
+import { CapturerMainService } from "./features/capturer/capturer-main-service";
 import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
@@ -25,6 +26,30 @@ if (started) {
 const disposables = new DisposableStore();
 app.on("will-quit", () => disposables.dispose());
 
+function setupDisplayMediaRequestHandler(capturerMainService: CapturerMainService): void {
+  session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
+    try {
+      const result = await capturerMainService.openSelector();
+
+      if (result?.source) {
+        const { source, shareAudio } = result;
+        const response: { video: Electron.DesktopCapturerSource; audio?: "loopback" } = { video: source };
+        if (shareAudio) {
+          response.audio = "loopback";
+        }
+        callback(response);
+      } else {
+        // The user canceled the selection, so we cancel the request.
+        callback({});
+      }
+    } catch (error) {
+      console.error("Error selecting display media:", error);
+      // An error occurred, so we cancel the request.
+      callback({});
+    }
+  });
+}
+
 // This method will be called when Electron has finished
 // initialization and is ready to create browser windows.
 // Some APIs can only be used after this event occurs.
@@ -40,11 +65,13 @@ app.on("ready", async () => {
   container.register(ServiceIdentifiers.ICommandService, { useClass: CommandsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IThemeService, { useClass: ThemeMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IStorageService, { useClass: StorageService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.ICapturerMainService, { useClass: CapturerMainService }, { lifecycle: Lifecycle.Singleton });
 
   // Resolve services
   const lifecycleMainService = container.resolve<LifecycleMainService>(ServiceIdentifiers.ILifecycleMainService);
   const shortcutsService = container.resolve<ShortcutsService>(ServiceIdentifiers.IShortcutsService);
   const windowsMainService = container.resolve<WindowsMainService>(ServiceIdentifiers.IWindowsMainService);
+  const capturerMainService = container.resolve<CapturerMainService>(ServiceIdentifiers.ICapturerMainService);
 
   // Add all services that need to be disposed to the disposable store
   disposables.add(lifecycleMainService);
@@ -57,9 +84,11 @@ app.on("ready", async () => {
   disposables.add(container.resolve<LayoutMainService>(ServiceIdentifiers.ILayoutMainService));
   disposables.add(container.resolve<ThemeMainService>(ServiceIdentifiers.IThemeService));
   disposables.add(container.resolve<StorageService>(ServiceIdentifiers.IStorageService));
+  disposables.add(capturerMainService);
 
   // Initialize services
   await shortcutsService.initialize();
+  setupDisplayMediaRequestHandler(capturerMainService);
 
   registerBuiltinCommands();
 

@@ -6,6 +6,8 @@ import { ConfigurationPage } from "./features/settings/ConfigurationPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
 import { Layout } from "./layout";
 import { DashboardPage } from "./pages/dashboard";
+import { DesktopCapturerPage } from "./pages/desktop-capturer";
+import MediaPage from "./pages/media";
 
 const App: React.FC = () => {
   return (
@@ -14,8 +16,10 @@ const App: React.FC = () => {
         <Route element={<Layout />}>
           <Route path="/" element={<DashboardPage />} />
           <Route path="/shortcuts" element={<ShortcutsPage />} />
+          <Route path="/media" element={<MediaPage />} />
         </Route>
         <Route path="/configuration" element={<ConfigurationPage />} />
+        <Route path="/desktop-capturer" element={<DesktopCapturerPage />} />
       </Routes>
       <Toaster />
     </ThemeProvider>

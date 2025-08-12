@@ -1,6 +1,7 @@
 import { registerCommandsIpc } from "~/main/features/commands/commands-ipc";
 import { registerConfigurationIpc } from "~/main/features/settings/configuration-ipc";
 import { Disposable } from "~/shared/lifecycle";
+import { registerCapturerIpc } from "./features/capturer/capturer-ipc";
 import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
 import { registerThemeIpc } from "./features/theme/theme-ipc";
@@ -25,6 +26,9 @@ export class IpcRouter extends Disposable {
 
     const layoutIpcDisposable = registerLayoutIpc();
     this._register(layoutIpcDisposable);
+
+    const capturerIpcDisposable = registerCapturerIpc();
+    this._register(capturerIpcDisposable);
 
     console.log("IPC Router Initialized");
   }

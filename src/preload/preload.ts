@@ -1,4 +1,5 @@
 import { contextBridge } from "electron";
+import { capturerApi } from "./apis/capturer-api";
 import { commandsApi } from "./apis/commands-api";
 import { configurationApi } from "./apis/configuration-api";
 import { environmentApi } from "./apis/environment-api";
@@ -13,6 +14,7 @@ const api = {
   shortcuts: shortcutsApi,
   theme: themeApi,
   layout: layoutApi,
+  capturer: capturerApi,
 };
 
 export type Api = typeof api;

@@ -26,4 +26,8 @@ export const IpcChannels = {
     SetWindowPosition: "layout:set-window-position",
     SetWindowBounds: "layout:set-window-bounds",
   },
+
+  // Capturer
+  CAPTURER_GET_SOURCES: "capturer:get-sources",
+  CAPTURER_SELECT_SOURCE: "capturer:select-source",
 };

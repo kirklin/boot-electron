@@ -1,4 +1,4 @@
-import { ComponentIcon, HomeIcon, KeyRoundIcon } from "lucide-react";
+import { ComponentIcon, HomeIcon, KeyRoundIcon, VideoIcon } from "lucide-react";
 import React from "react";
 import { NavLink } from "react-router-dom";
 import { cn } from "~/renderer/lib/utils/cn";
@@ -10,7 +10,10 @@ const navGroups = [
   },
   {
     title: "Library",
-    items: [{ to: "/shortcuts", label: "Shortcuts", icon: KeyRoundIcon }],
+    items: [
+      { to: "/shortcuts", label: "Shortcuts", icon: KeyRoundIcon },
+      { to: "/media", label: "Media", icon: VideoIcon },
+    ],
   },
 ];
 
