@@ -1,11 +1,11 @@
 import type { SerializableDesktopCapturerSource } from "~/main/features/capturer/capturer-main-service";
 import { LayoutGridIcon, Loader2 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
-import { Button } from "../components/ui/button";
-import { Checkbox } from "../components/ui/checkbox";
-import { ScrollArea, ScrollBar } from "../components/ui/scroll-area";
-import { SourceCard } from "../components/ui/source-card";
-import { cn } from "../lib/utils/cn";
+import { Button } from "../../components/ui/button";
+import { Checkbox } from "../../components/ui/checkbox";
+import { ScrollArea, ScrollBar } from "../../components/ui/scroll-area";
+import { cn } from "../../lib/utils/cn";
+import { SourceCard } from "./source-card";
 
 export function DesktopCapturerPage() {
   const [sources, setSources] = useState<Omit<SerializableDesktopCapturerSource, "thumbnail">[]>([]);

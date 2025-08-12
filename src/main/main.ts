@@ -1,5 +1,5 @@
 import "reflect-metadata";
-import { app, BrowserWindow, desktopCapturer, session } from "electron";
+import { app, BrowserWindow, session } from "electron";
 import started from "electron-squirrel-startup";
 import { container, Lifecycle } from "tsyringe";
 import { DisposableStore } from "../shared/lifecycle";

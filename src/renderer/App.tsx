@@ -2,11 +2,11 @@ import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "~/renderer/components/ui/sonner";
 import { ThemeProvider } from "./components/theme-provider";
+import { DesktopCapturerPage } from "./features/capturer/desktop-capturer";
 import { ConfigurationPage } from "./features/settings/ConfigurationPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
 import { Layout } from "./layout";
 import { DashboardPage } from "./pages/dashboard";
-import { DesktopCapturerPage } from "./pages/desktop-capturer";
 import MediaPage from "./pages/media";
 
 const App: React.FC = () => {
