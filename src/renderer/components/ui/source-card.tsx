@@ -1,4 +1,5 @@
 import type { SerializableDesktopCapturerSource } from "~/main/features/capturer/capturer-main-service";
+import { Loader2 } from "lucide-react";
 import React from "react";
 import { cn } from "~/renderer/lib/utils/cn";
 
@@ -18,7 +19,13 @@ export function SourceCard({ source, isSelected, onSelect }: SourceCardProps) {
       onClick={() => onSelect(source)}
     >
       <div className="aspect-video bg-muted flex items-center justify-center overflow-hidden">
-        <img src={source.thumbnail} alt={source.name} className="w-full h-full object-cover" />
+        {source.thumbnail
+          ? (
+              <img src={source.thumbnail} alt={source.name} className="w-full h-full object-cover" />
+            )
+          : (
+              <Loader2 className="size-10 animate-spin text-muted-foreground" />
+            )}
       </div>
       <div className="absolute inset-0 bg-black/50 opacity-0 group-hover:opacity-100 transition-opacity flex items-center justify-center">
         <p className="text-white font-semibold">点击开始共享</p>

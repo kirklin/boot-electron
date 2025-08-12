@@ -1,5 +1,5 @@
 import type { SerializableDesktopCapturerSource } from "~/main/features/capturer/capturer-main-service";
-import { LayoutGridIcon } from "lucide-react";
+import { LayoutGridIcon, Loader2 } from "lucide-react";
 import React, { useEffect, useMemo, useState } from "react";
 import { Button } from "../components/ui/button";
 import { Checkbox } from "../components/ui/checkbox";
@@ -13,11 +13,16 @@ export function DesktopCapturerPage() {
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
   const [shareAudio, setShareAudio] = useState(false);
   const [selectedAppName, setSelectedAppName] = useState<string>("all");
+  const [loading, setLoading] = useState(true);
 
   useEffect(() => {
     const fetchSources = async () => {
-      const availableSources = await window.api.capturer.getSources();
-      setSources(availableSources);
+      try {
+        const availableSources = await window.api.capturer.getSources();
+        setSources(availableSources);
+      } finally {
+        setLoading(false);
+      }
     };
     fetchSources();
   }, []);
@@ -66,6 +71,14 @@ export function DesktopCapturerPage() {
     }
     return windows.filter(w => w.appName === selectedAppName);
   }, [screens, windows, selectedAppName]);
+
+  if (loading) {
+    return (
+      <div className="bg-background text-foreground flex flex-col h-screen items-center justify-center">
+        <Loader2 className="size-10 animate-spin text-muted-foreground" />
+      </div>
+    );
+  }
 
   return (
     <div className="bg-background text-foreground flex flex-col h-screen">
