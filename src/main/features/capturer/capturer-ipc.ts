@@ -17,8 +17,13 @@ export function registerCapturerIpc(): IDisposable {
     capturerService.selectSource(id, shareAudio);
   });
 
+  ipcMain.handle(IpcChannels.CAPTURER_GET_SOURCE_THUMBNAIL, (_, id: string) => {
+    return capturerService.getSourceThumbnail(id);
+  });
+
   return toDisposable(() => {
     ipcMain.removeHandler(IpcChannels.CAPTURER_GET_SOURCES);
+    ipcMain.removeHandler(IpcChannels.CAPTURER_GET_SOURCE_THUMBNAIL);
     ipcMain.removeAllListeners(IpcChannels.CAPTURER_SELECT_SOURCE);
   });
 }

@@ -8,7 +8,8 @@ import { SourceCard } from "../components/ui/source-card";
 import { cn } from "../lib/utils/cn";
 
 export function DesktopCapturerPage() {
-  const [sources, setSources] = useState<SerializableDesktopCapturerSource[]>([]);
+  const [sources, setSources] = useState<Omit<SerializableDesktopCapturerSource, "thumbnail">[]>([]);
+  const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
   const [shareAudio, setShareAudio] = useState(false);
   const [selectedAppName, setSelectedAppName] = useState<string>("all");
@@ -21,14 +22,33 @@ export function DesktopCapturerPage() {
     fetchSources();
   }, []);
 
+  useEffect(() => {
+    const fetchThumbnails = async () => {
+      for (const source of sources) {
+        const thumbnail = await window.api.capturer.getSourceThumbnail(source.id);
+        if (thumbnail) {
+          setThumbnails(prev => ({ ...prev, [source.id]: thumbnail }));
+        }
+      }
+    };
+
+    if (sources.length > 0) {
+      fetchThumbnails();
+    }
+  }, [sources]);
+
   const handleSelectSource = (source: SerializableDesktopCapturerSource) => {
     setSelectedSourceId(source.id);
     window.api.capturer.selectSource(source.id, shareAudio);
   };
 
+  const fullSources = useMemo<SerializableDesktopCapturerSource[]>(() => {
+    return sources.map(s => ({ ...s, thumbnail: thumbnails[s.id] }));
+  }, [sources, thumbnails]);
+
   const { screens, windows, appSources } = useMemo(() => {
-    const screens = sources.filter(s => s.id.startsWith("screen"));
-    const windows = sources.filter(s => s.id.startsWith("window"));
+    const screens = fullSources.filter(s => s.id.startsWith("screen"));
+    const windows = fullSources.filter(s => s.id.startsWith("window"));
 
     const appSourcesMap = new Map<string, { name: string; icon: string }>();
     windows.forEach((source) => {
@@ -38,7 +58,7 @@ export function DesktopCapturerPage() {
     });
 
     return { screens, windows, appSources: Array.from(appSourcesMap.values()) };
-  }, [sources]);
+  }, [fullSources]);
 
   const displayedSources = useMemo(() => {
     if (selectedAppName === "all") {

@@ -13,11 +13,10 @@ import { Disposable, DisposableStore } from "~/shared/lifecycle";
 export interface SerializableDesktopCapturerSource {
   id: string;
   name: string;
-  thumbnail: string;
+  thumbnail?: string;
   appIcon?: string;
   appName?: string;
 }
-
 @singleton()
 export class CapturerMainService extends Disposable {
   private readonly _onSourceSelected = new Emitter<{ id: string; shareAudio: boolean }>();
@@ -31,10 +30,10 @@ export class CapturerMainService extends Disposable {
     this._register(this._onSourceSelected);
   }
 
-  async getSources(): Promise<SerializableDesktopCapturerSource[]> {
+  async getSources(): Promise<Omit<SerializableDesktopCapturerSource, "thumbnail">[]> {
     const sources = await desktopCapturer.getSources({
       types: ["window", "screen"],
-      thumbnailSize: { height: 1080, width: 1920 },
+      thumbnailSize: { height: 0, width: 0 },
       fetchWindowIcons: true,
     });
     const appIcons = new Map<string, string>();
@@ -59,11 +58,24 @@ export class CapturerMainService extends Disposable {
       return {
         id: source.id,
         name: source.name,
-        thumbnail: source.thumbnail.toDataURL(),
         appIcon: appIconDataUrl,
         appName,
       };
     });
+  }
+
+  async getSourceThumbnail(id: string): Promise<string | undefined> {
+    const sources = await desktopCapturer.getSources({
+      types: ["window", "screen"],
+      thumbnailSize: { height: 720, width: 1280 },
+    });
+
+    const source = sources.find(s => s.id === id);
+    if (!source) {
+      return undefined;
+    }
+
+    return source.thumbnail.toDataURL();
   }
 
   async selectSource(id: string, shareAudio: boolean): Promise<void> {

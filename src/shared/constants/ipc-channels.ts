@@ -30,4 +30,5 @@ export const IpcChannels = {
   // Capturer
   CAPTURER_GET_SOURCES: "capturer:get-sources",
   CAPTURER_SELECT_SOURCE: "capturer:select-source",
+  CAPTURER_GET_SOURCE_THUMBNAIL: "capturer:get-source-thumbnail",
 };
