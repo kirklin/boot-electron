@@ -3,6 +3,7 @@ import { ComponentIcon, HomeIcon, KeyRoundIcon, VideoIcon } from "lucide-react";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "~/renderer/components/ui/sonner";
+import { PageHeaderProvider } from "~/renderer/layout/main";
 import { ThemeProvider } from "./components/theme-provider";
 import { DesktopCapturerPage } from "./features/capturer/desktop-capturer";
 import { ConfigurationPage } from "./features/settings/ConfigurationPage";
@@ -11,8 +12,8 @@ import {
   AppLayout,
   AppLayoutProvider,
   AppNavigation,
-
 } from "./layout/main";
+import { AppHeaderContent } from "./layout/main/app-header-content";
 import { DashboardPage } from "./pages/dashboard";
 import MediaPage from "./pages/media";
 
@@ -47,74 +48,84 @@ function SidebarContent() {
 const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <AppLayoutProvider
-        initialConfig={{
-          titleBar: {
-            enabled: true,
-            draggable: true,
-            height: 32,
-          },
-          sidebar: {
-            enabled: true,
-            width: 240,
-            collapsible: true,
-            collapsed: false,
-          },
-        }}
-      >
-        <Routes>
-          {/* 配置页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
-          <Route
-            path="/configuration"
-            element={(
-              <AppLayoutProvider
-                initialConfig={{
-                  titleBar: { enabled: true, draggable: true, height: 32 },
-                  sidebar: { enabled: false },
-                  header: { enabled: false },
-                }}
-              >
-                <AppLayout>
-                  <ConfigurationPage />
-                </AppLayout>
-              </AppLayoutProvider>
-            )}
-          />
+      <PageHeaderProvider>
+        <AppLayoutProvider
+          initialConfig={{
+            titleBar: {
+              enabled: true,
+              draggable: true,
+              height: 32,
+            },
+            sidebar: {
+              enabled: true,
+              width: 240,
+              collapsible: true,
+              collapsed: false,
+            },
+            header: {
+              enabled: true,
+              height: 60,
+              sticky: false,
+            },
+          }}
+        >
+          <Routes>
+            {/* 配置页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
+            <Route
+              path="/configuration"
+              element={(
+                <AppLayoutProvider
+                  initialConfig={{
+                    titleBar: { enabled: true, draggable: true, height: 32 },
+                    sidebar: { enabled: false },
+                    header: { enabled: false },
+                  }}
+                >
+                  <AppLayout>
+                    <ConfigurationPage />
+                  </AppLayout>
+                </AppLayoutProvider>
+              )}
+            />
 
-          {/* 桌面捕获页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
-          <Route
-            path="/desktop-capturer"
-            element={(
-              <AppLayoutProvider
-                initialConfig={{
-                  titleBar: { enabled: false, draggable: true, height: 32 },
-                  sidebar: { enabled: false },
-                  header: { enabled: false },
-                }}
-              >
-                <AppLayout>
-                  <DesktopCapturerPage />
-                </AppLayout>
-              </AppLayoutProvider>
-            )}
-          />
+            {/* 桌面捕获页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
+            <Route
+              path="/desktop-capturer"
+              element={(
+                <AppLayoutProvider
+                  initialConfig={{
+                    titleBar: { enabled: false, draggable: true, height: 32 },
+                    sidebar: { enabled: false },
+                    header: { enabled: false },
+                  }}
+                >
+                  <AppLayout>
+                    <DesktopCapturerPage />
+                  </AppLayout>
+                </AppLayoutProvider>
+              )}
+            />
 
-          {/* 主应用布局 - 使用通配符匹配所有其他路由 */}
-          <Route
-            path="*"
-            element={(
-              <AppLayout sidebarContent={<SidebarContent />}>
-                <Routes>
-                  <Route path="/" element={<DashboardPage />} />
-                  <Route path="/shortcuts" element={<ShortcutsPage />} />
-                  <Route path="/media" element={<MediaPage />} />
-                </Routes>
-              </AppLayout>
-            )}
-          />
-        </Routes>
-        <Toaster />
-      </AppLayoutProvider>
+            {/* 主应用布局 - 使用通配符匹配所有其他路由 */}
+            <Route
+              path="*"
+              element={(
+                <AppLayout
+                  sidebarContent={<SidebarContent />}
+                  headerContent={<AppHeaderContent />}
+                >
+                  <Routes>
+                    <Route path="/" element={<DashboardPage />} />
+                    <Route path="/shortcuts" element={<ShortcutsPage />} />
+                    <Route path="/media" element={<MediaPage />} />
+                  </Routes>
+                </AppLayout>
+              )}
+            />
+          </Routes>
+          <Toaster />
+        </AppLayoutProvider>
+      </PageHeaderProvider>
     </ThemeProvider>
   );
 };
