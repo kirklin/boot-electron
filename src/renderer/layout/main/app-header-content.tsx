@@ -15,7 +15,7 @@ export function AppHeaderContent() {
   };
 
   return (
-    <header className="flex items-center justify-between px-6 py-4 bg-background">
+    <header className="flex items-center justify-between px-6 bg-background">
       {/* 左侧标题区域 */}
       <div className="flex-1">
         {headerData.title && (

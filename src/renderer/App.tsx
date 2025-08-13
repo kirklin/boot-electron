@@ -54,13 +54,12 @@ const App: React.FC = () => {
             titleBar: {
               enabled: true,
               draggable: true,
-              height: 32,
+              height: 30,
             },
             sidebar: {
               enabled: true,
-              width: 240,
-              collapsible: true,
-              collapsed: false,
+              defaultWidth: 220,
+              minWidth: 200,
             },
             header: {
               enabled: true,

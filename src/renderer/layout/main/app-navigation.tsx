@@ -1,8 +1,7 @@
 import { ComponentIcon } from "lucide-react";
 import React from "react";
-import { NavLink } from "react-router-dom";
+import { Link, NavLink } from "react-router-dom";
 import { cn } from "~/renderer/lib/utils/cn";
-import { useAppLayout } from "./context";
 
 export interface NavigationItem {
   id: string;
@@ -24,6 +23,7 @@ export interface AppNavigationProps {
   appName?: string;
   appIcon?: React.ComponentType<{ className?: string }>;
   className?: string;
+  onLogoClick?: () => void;
 }
 
 export function AppNavigation({
@@ -31,26 +31,26 @@ export function AppNavigation({
   appName = "Boot Electron",
   appIcon: AppIcon = ComponentIcon,
   className = "",
+  onLogoClick,
 }: AppNavigationProps) {
-  const { state } = useAppLayout();
-  const isCollapsed = state.sidebarCollapsed;
-
   return (
-    <div className={cn("flex flex-col h-full p-4", className)}>
+    <div className={cn("flex flex-col h-full px-4 py-2", className)}>
       {/* 应用标题 */}
-      <div className="flex items-center gap-3 mb-6">
+      <Link
+        to="/"
+        onClick={onLogoClick}
+        className="flex items-center gap-3 mb-6 hover:opacity-80 transition-opacity cursor-pointer"
+      >
         <AppIcon className="h-6 w-6 text-primary" />
-        {!isCollapsed && (
-          <span className="text-lg font-semibold truncate">{appName}</span>
-        )}
-      </div>
+        <span className="text-lg font-semibold truncate">{appName}</span>
+      </Link>
 
       {/* 导航菜单 */}
       <nav className="flex-1 space-y-4 overflow-y-auto">
         {groups.map(group => (
           <div key={group.id} className="space-y-1">
             {/* 分组标题 */}
-            {group.title && !isCollapsed && (
+            {group.title && (
               <h2 className="px-2 text-xs font-semibold uppercase text-muted-foreground mb-2">
                 {group.title}
               </h2>
@@ -65,28 +65,21 @@ export function AppNavigation({
                   <NavLink
                     key={item.id}
                     to={item.to}
-                    title={isCollapsed ? item.label : item.tooltip}
+                    title={item.tooltip}
                     className={({ isActive }) =>
                       cn(
                         "flex items-center gap-3 rounded-lg px-3 py-2 text-sm transition-all",
-                        "hover:bg-accent hover:text-accent-foreground",
                         isActive
                           ? "bg-primary text-primary-foreground"
-                          : "text-muted-foreground",
-                        isCollapsed && "justify-center px-2",
+                          : "text-muted-foreground hover:bg-accent hover:text-accent-foreground",
                       )}
                   >
                     {Icon && <Icon className="h-4 w-4 flex-shrink-0" />}
-
-                    {!isCollapsed && (
-                      <>
-                        <span className="truncate">{item.label}</span>
-                        {item.badge && (
-                          <span className="ml-auto text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">
-                            {item.badge}
-                          </span>
-                        )}
-                      </>
+                    <span className="truncate">{item.label}</span>
+                    {item.badge && (
+                      <span className="ml-auto text-xs bg-primary/20 text-primary px-1.5 py-0.5 rounded-full">
+                        {item.badge}
+                      </span>
                     )}
                   </NavLink>
                 );

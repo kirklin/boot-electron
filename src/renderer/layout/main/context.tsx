@@ -12,9 +12,10 @@ const defaultConfig: AppLayoutConfig = {
   },
   sidebar: {
     enabled: true,
-    width: 240,
-    collapsible: true,
-    collapsed: false,
+    defaultWidth: 200,
+    minWidth: 200,
+    maxWidth: 400,
+    resizable: true,
     position: "left",
   },
   header: {
@@ -25,7 +26,6 @@ const defaultConfig: AppLayoutConfig = {
 };
 
 const defaultState: AppLayoutState = {
-  sidebarCollapsed: false,
   currentPage: "",
 };
 
@@ -34,13 +34,11 @@ const layoutModeConfigs: Record<LayoutMode, LayoutModeConfig> = {
     titleBar: true,
     sidebar: true,
     header: false,
-    sidebarCollapsed: false,
   },
   compact: {
     titleBar: true,
     sidebar: true,
     header: false,
-    sidebarCollapsed: true,
   },
   fullscreen: {
     titleBar: false,
@@ -89,14 +87,6 @@ export function AppLayoutProvider({
     setState(prev => ({ ...prev, ...newState }));
   }, []);
 
-  const toggleSidebar = useCallback(() => {
-    setState(prev => ({ ...prev, sidebarCollapsed: !prev.sidebarCollapsed }));
-  }, []);
-
-  const setSidebarCollapsed = useCallback((collapsed: boolean) => {
-    setState(prev => ({ ...prev, sidebarCollapsed: collapsed }));
-  }, []);
-
   const setCurrentPage = useCallback((page: string) => {
     setState(prev => ({ ...prev, currentPage: page }));
   }, []);
@@ -106,10 +96,8 @@ export function AppLayoutProvider({
     state,
     updateConfig,
     updateState,
-    toggleSidebar,
-    setSidebarCollapsed,
     setCurrentPage,
-  }), [config, state, updateConfig, updateState, toggleSidebar, setSidebarCollapsed, setCurrentPage]);
+  }), [config, state, updateConfig, updateState, setCurrentPage]);
 
   return (
     <AppLayoutContext value={contextValue}>
@@ -127,7 +115,7 @@ export function useAppLayout() {
 }
 
 export function useLayoutMode(mode: LayoutMode) {
-  const { updateConfig, updateState } = useAppLayout();
+  const { updateConfig } = useAppLayout();
 
   const applyLayoutMode = useCallback(() => {
     const modeConfig = layoutModeConfigs[mode];
@@ -137,11 +125,7 @@ export function useLayoutMode(mode: LayoutMode) {
       sidebar: { enabled: modeConfig.sidebar },
       header: { enabled: modeConfig.header },
     });
-
-    if (modeConfig.sidebarCollapsed !== undefined) {
-      updateState({ sidebarCollapsed: modeConfig.sidebarCollapsed });
-    }
-  }, [mode, updateConfig, updateState]);
+  }, [mode, updateConfig]);
 
   return { applyLayoutMode };
 }
