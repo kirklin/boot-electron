@@ -10,6 +10,8 @@ import {
   TableHeader,
   TableRow,
 } from "~/renderer/components/ui/table";
+import { ContentHeader } from "~/renderer/layout/main";
+import { BuiltinCommands } from "~/shared/constants/commands";
 
 export function ShortcutsPage() {
   const [keybindings, setKeybindings] = useState<Keybinding[]>([]);
@@ -35,42 +37,55 @@ export function ShortcutsPage() {
     return parts;
   };
 
+  const handleOpenConfiguration = () => {
+    window.api.commands.executeCommand(
+      BuiltinCommands.OPEN_CONFIGURATION_WINDOW,
+    );
+  };
+
   return (
-    <div className="space-y-4">
-      <h1 className="text-2xl font-bold">Keyboard Shortcuts</h1>
-      <Card>
-        <CardHeader>
-          <CardTitle>Shortcuts</CardTitle>
-        </CardHeader>
-        <CardContent>
-          <Table>
-            <TableHeader>
-              <TableRow>
-                <TableHead>Name</TableHead>
-                <TableHead>Keybinding</TableHead>
-                <TableHead>Source</TableHead>
-              </TableRow>
-            </TableHeader>
-            <TableBody>
-              {keybindings.map(binding => (
-                <TableRow key={binding.command}>
-                  <TableCell>{binding.name}</TableCell>
-                  <TableCell>
-                    <div className="flex items-center gap-1">
-                      {formatKeybinding(binding.key).map((part, index) => (
-                        <Badge key={index} variant="outline" className="capitalize">
-                          {part}
-                        </Badge>
-                      ))}
-                    </div>
-                  </TableCell>
-                  <TableCell className="capitalize">{binding.source}</TableCell>
+    <div className="flex flex-col h-full">
+      <ContentHeader
+        title="Keyboard Shortcuts"
+        subtitle="View and manage application shortcuts"
+        onSettingsClick={handleOpenConfiguration}
+      />
+
+      <div className="flex-1 p-6 overflow-auto">
+        <Card>
+          <CardHeader>
+            <CardTitle>Shortcuts</CardTitle>
+          </CardHeader>
+          <CardContent>
+            <Table>
+              <TableHeader>
+                <TableRow>
+                  <TableHead>Name</TableHead>
+                  <TableHead>Keybinding</TableHead>
+                  <TableHead>Source</TableHead>
                 </TableRow>
-              ))}
-            </TableBody>
-          </Table>
-        </CardContent>
-      </Card>
+              </TableHeader>
+              <TableBody>
+                {keybindings.map(binding => (
+                  <TableRow key={binding.command}>
+                    <TableCell>{binding.name}</TableCell>
+                    <TableCell>
+                      <div className="flex items-center gap-1">
+                        {formatKeybinding(binding.key).map((part, index) => (
+                          <Badge key={index} variant="outline" className="capitalize">
+                            {part}
+                          </Badge>
+                        ))}
+                      </div>
+                    </TableCell>
+                    <TableCell className="capitalize">{binding.source}</TableCell>
+                  </TableRow>
+                ))}
+              </TableBody>
+            </Table>
+          </CardContent>
+        </Card>
+      </div>
     </div>
   );
 }

@@ -1,5 +1,7 @@
 import React, { useRef } from "react";
 import { Button } from "~/renderer/components/ui/button";
+import { ContentHeader } from "~/renderer/layout/main";
+import { BuiltinCommands } from "~/shared/constants/commands";
 
 export default function MediaPage() {
   const videoRef = useRef<HTMLVideoElement>(null);
@@ -20,11 +22,26 @@ export default function MediaPage() {
     }
   };
 
+  const handleOpenConfiguration = () => {
+    window.api.commands.executeCommand(
+      BuiltinCommands.OPEN_CONFIGURATION_WINDOW,
+    );
+  };
+
   return (
-    <div className="p-4">
-      <h1 className="text-2xl font-bold mb-4">Media Capture</h1>
-      <Button onClick={handleStartCapture}>Start Capture</Button>
-      <video ref={videoRef} className="w-full bg-black mt-4" controls />
+    <div className="flex flex-col h-full">
+      <ContentHeader
+        title="Media Capture"
+        subtitle="Capture and view display media"
+        onSettingsClick={handleOpenConfiguration}
+      />
+
+      <div className="flex-1 p-6 overflow-auto">
+        <div className="space-y-4">
+          <Button onClick={handleStartCapture}>Start Capture</Button>
+          <video ref={videoRef} className="w-full bg-black" controls />
+        </div>
+      </div>
     </div>
   );
 }

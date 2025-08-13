@@ -1,3 +1,5 @@
+import type { NavigationGroup } from "./layout/main";
+import { ComponentIcon, HomeIcon, KeyRoundIcon, VideoIcon } from "lucide-react";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "~/renderer/components/ui/sonner";
@@ -5,23 +7,114 @@ import { ThemeProvider } from "./components/theme-provider";
 import { DesktopCapturerPage } from "./features/capturer/desktop-capturer";
 import { ConfigurationPage } from "./features/settings/ConfigurationPage";
 import { ShortcutsPage } from "./features/shortcuts/ShortcutsPage";
-import { Layout } from "./layout";
+import {
+  AppLayout,
+  AppLayoutProvider,
+  AppNavigation,
+
+} from "./layout/main";
 import { DashboardPage } from "./pages/dashboard";
 import MediaPage from "./pages/media";
+
+const navigationGroups: NavigationGroup[] = [
+  {
+    id: "discover",
+    title: "Discover",
+    items: [
+      { id: "dashboard", label: "Dashboard", to: "/", icon: HomeIcon },
+    ],
+  },
+  {
+    id: "library",
+    title: "Library",
+    items: [
+      { id: "shortcuts", label: "Shortcuts", to: "/shortcuts", icon: KeyRoundIcon },
+      { id: "media", label: "Media", to: "/media", icon: VideoIcon },
+    ],
+  },
+];
+
+function SidebarContent() {
+  return (
+    <AppNavigation
+      groups={navigationGroups}
+      appName="Boot Electron"
+      appIcon={ComponentIcon}
+    />
+  );
+}
 
 const App: React.FC = () => {
   return (
     <ThemeProvider>
-      <Routes>
-        <Route element={<Layout />}>
-          <Route path="/" element={<DashboardPage />} />
-          <Route path="/shortcuts" element={<ShortcutsPage />} />
-          <Route path="/media" element={<MediaPage />} />
-        </Route>
-        <Route path="/configuration" element={<ConfigurationPage />} />
-        <Route path="/desktop-capturer" element={<DesktopCapturerPage />} />
-      </Routes>
-      <Toaster />
+      <AppLayoutProvider
+        initialConfig={{
+          titleBar: {
+            enabled: true,
+            draggable: true,
+            height: 32,
+          },
+          sidebar: {
+            enabled: true,
+            width: 240,
+            collapsible: true,
+            collapsed: false,
+          },
+        }}
+      >
+        <Routes>
+          {/* 配置页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
+          <Route
+            path="/configuration"
+            element={(
+              <AppLayoutProvider
+                initialConfig={{
+                  titleBar: { enabled: true, draggable: true, height: 32 },
+                  sidebar: { enabled: false },
+                  header: { enabled: false },
+                }}
+              >
+                <AppLayout>
+                  <ConfigurationPage />
+                </AppLayout>
+              </AppLayoutProvider>
+            )}
+          />
+
+          {/* 桌面捕获页面 - 使用AppLayout但不显示侧边栏，保持拖拽功能 */}
+          <Route
+            path="/desktop-capturer"
+            element={(
+              <AppLayoutProvider
+                initialConfig={{
+                  titleBar: { enabled: false, draggable: true, height: 32 },
+                  sidebar: { enabled: false },
+                  header: { enabled: false },
+                }}
+              >
+                <AppLayout>
+                  <DesktopCapturerPage />
+                </AppLayout>
+              </AppLayoutProvider>
+            )}
+          />
+
+          {/* 主应用布局 - 使用通配符匹配所有其他路由 */}
+          <Route
+            path="*"
+            element={(
+              <AppLayout sidebarContent={<SidebarContent />}>
+                <Routes>
+                  <Route path="/" element={<DashboardPage />} />
+                  <Route path="/shortcuts" element={<ShortcutsPage />} />
+                  <Route path="/media" element={<MediaPage />} />
+                </Routes>
+              </AppLayout>
+            )}
+          />
+        </Routes>
+        <Toaster />
+      </AppLayoutProvider>
     </ThemeProvider>
   );
 };

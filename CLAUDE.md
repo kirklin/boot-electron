@@ -7,6 +7,7 @@ This file provides guidance to Claude Code (claude.ai/code) when working with co
 This is an **Electron application template** that provides a robust foundation for building desktop applications. Built with React, TypeScript, and Vite, it demonstrates a service-oriented architecture using dependency injection via TSyringe. The template includes example features like desktop capture, themes, shortcuts, configuration management, and a modern UI built with shadcn/ui components.
 
 **Template Features**:
+
 - Complete service-oriented architecture with dependency injection
 - Modular feature organization with clear separation of concerns
 - Type-safe IPC communication between main and renderer processes
@@ -26,12 +27,14 @@ This is an **Electron application template** that provides a robust foundation f
 ## Architecture
 
 ### Main Process (`src/main/`)
+
 - **Dependency Injection**: Uses TSyringe container with service identifiers defined in `service-identifiers.ts`
 - **Service-Oriented**: All features are implemented as services registered at app startup in `main.ts`
 - **IPC Communication**: Centralized through `ipc-router.ts` which connects main process services to renderer APIs
 - **Feature Organization**: Each feature has its own directory with service, IPC handler, and related files
 
 Key services:
+
 - `WindowsMainService`: Window management
 - `CapturerMainService`: Desktop capture functionality
 - `ConfigurationService`: App settings and configuration
@@ -41,11 +44,13 @@ Key services:
 - `LifecycleMainService`: App lifecycle management
 
 ### Preload (`src/preload/`)
+
 - **API Bridge**: Exposes safe APIs to renderer process via `preload.ts`
 - **Feature APIs**: Each feature has its own API file in `apis/` directory
 - **Type Safety**: APIs are typed and exposed through `api.d.ts` in renderer
 
 ### Renderer (`src/renderer/`)
+
 - **React + TypeScript**: Modern React with TypeScript
 - **Routing**: React Router for navigation
 - **UI Components**: shadcn/ui component library with Tailwind CSS
@@ -73,3 +78,41 @@ Key services:
 - UI components use the established shadcn/ui patterns and Tailwind styling
 - New features should follow the existing service-oriented architecture
 - Global shortcuts are managed centrally through the ShortcutsService
+
+### React Development Guidelines
+
+- **React Hooks**: Use React 19's `use` hook instead of `useContext` for consuming Context. This is enforced by ESLint rule `react/no-use-context`
+- **Context Consumption**: Always use `use(Context)` for consuming React Context values
+- **Performance**: Use `useMemo` and `useCallback` to optimize Context providers and prevent unnecessary re-renders
+- **Type Safety**: All Context types must be properly typed with TypeScript interfaces
+
+Example:
+
+```tsx
+// ✅ Correct - Using React 19 'use' hook
+import { use } from "react";
+
+function MyComponent() {
+  const context = use(MyContext);
+  return <div>{context.value}</div>;
+}
+```
+
+```tsx
+// ❌ Incorrect - Using legacy useContext
+// eslint-disable-next-line react/no-use-context
+import { useContext } from "react";
+
+function AnotherComponent() {
+  // eslint-disable-next-line react/no-use-context
+  const context = useContext(MyContext); // ESLint error
+  return <div>{context.value}</div>;
+}
+```
+
+### Layout System
+
+- **Unified Layout**: Use the new unified layout system (`~/renderer/layout/main`) for consistent UI structure
+- **Layout Modes**: Support multiple layout modes (standard, compact, fullscreen) through configuration
+- **Responsive Design**: All layouts must be responsive and adapt to different screen sizes
+- **Theme Integration**: Layout components should integrate with the theme system

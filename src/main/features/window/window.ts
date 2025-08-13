@@ -1,5 +1,4 @@
 import type { BrowserWindow } from "electron";
-import type { UnloadReason } from "../lifecycle/lifecycle-main-service";
 import type { Event } from "~/shared/event";
 import type { IDisposable } from "~/shared/lifecycle";
 

@@ -1,6 +1,5 @@
 import type { AppConfiguration } from "~/shared/types/configuration";
 import React, { useEffect, useState } from "react";
-import { TitleBar } from "~/renderer/components/TitleBar";
 import {
   Card,
   CardContent,
@@ -52,8 +51,7 @@ export const ConfigurationPage: React.FC = () => {
   }
 
   return (
-    <div className="p-6 pt-12">
-      <TitleBar />
+    <div className="p-6">
       <div className="space-y-4">
         <h1 className="text-2xl font-bold">Configuration</h1>
         <Card>
