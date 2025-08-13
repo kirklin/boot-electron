@@ -226,7 +226,10 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
   constructor() {
     super();
 
-    this.when(LifecycleMainPhase.Ready).then(() => this.registerListeners());
+    this.when(LifecycleMainPhase.Ready).then(() => {
+      this.registerListeners();
+      this.registerForceQuitHandlers();
+    });
   }
 
   private registerListeners(): void {
@@ -275,8 +278,32 @@ export class LifecycleMainService extends Disposable implements ILifecycleMainSe
         // Cleanup listeners and quit for real
         app.removeListener("before-quit", beforeQuitListener);
         app.removeListener("window-all-closed", windowAllClosedListener);
-        app.exit();
+        app.quit();
       });
+    });
+  }
+
+  private registerForceQuitHandlers(): void {
+    // Handle force quit signals (Ctrl+C, WebStorm stop, etc.)
+    const handleForceQuit = () => {
+      console.log("Force quit signal received, cleaning up...");
+      this.kill().catch((error) => {
+        console.error("Error during force quit cleanup:", error);
+        process.exit(1);
+      });
+    };
+
+    process.on("SIGINT", handleForceQuit); // Ctrl+C
+    process.on("SIGTERM", handleForceQuit); // Kill signal
+    process.on("SIGQUIT", handleForceQuit); // Quit signal
+
+    // Clean up listeners when the service is disposed
+    this._register({
+      dispose: () => {
+        process.removeListener("SIGINT", handleForceQuit);
+        process.removeListener("SIGTERM", handleForceQuit);
+        process.removeListener("SIGQUIT", handleForceQuit);
+      },
     });
   }
 
