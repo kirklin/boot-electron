@@ -24,7 +24,6 @@ if (started) {
 }
 
 const disposables = new DisposableStore();
-app.on("will-quit", () => disposables.dispose());
 
 function setupDisplayMediaRequestHandler(capturerMainService: CapturerMainService): void {
   session.defaultSession.setDisplayMediaRequestHandler(async (request, callback) => {
@@ -104,6 +103,16 @@ app.on("ready", async () => {
 
   // Register all shortcuts after initialization
   shortcutsService.registerAll();
+
+  // Register cleanup for when app quits
+  lifecycleMainService.onWillShutdown((e) => {
+    e.join(Promise.resolve().then(() => disposables.dispose()));
+  });
+
+  // After a few seconds, trigger the Eventually phase for low-priority tasks
+  setTimeout(() => {
+    lifecycleMainService.phase = LifecycleMainPhase.Eventually;
+  }, 2500);
 });
 
 // Quit when all windows are closed, except on macOS. There, it's common
