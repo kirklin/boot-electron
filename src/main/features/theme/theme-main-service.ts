@@ -22,7 +22,7 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
     this.initialize();
   }
 
-  private initialize() {
+  private async initialize() {
     // Listen for system theme changes
     nativeTheme.on("updated", async () => {
       const config = await this.configurationService.getConfiguration();
@@ -33,9 +33,13 @@ export class ThemeMainService extends Disposable implements IThemeMainService {
     });
 
     // Listen for configuration changes
-    this._register(this.configurationService.onDidChangeConfiguration((config) => {
-      this.applyTheme(config.theme);
-      this.notifyThemeChanged(config.theme);
+    this._register(this.configurationService.onDidChangeConfiguration(async (changeEvent) => {
+      // Check if theme configuration changed
+      if (changeEvent.affectsConfiguration("theme")) {
+        const config = await this.configurationService.getConfiguration();
+        this.applyTheme(config.theme);
+        this.notifyThemeChanged(config.theme);
+      }
     }));
   }
 

@@ -116,3 +116,23 @@ function AnotherComponent() {
 - **Layout Modes**: Support multiple layout modes (standard, compact, fullscreen) through configuration
 - **Responsive Design**: All layouts must be responsive and adapt to different screen sizes
 - **Theme Integration**: Layout components should integrate with the theme system
+
+### Code Documentation Guidelines
+
+- **Important Functions**: Use both `@en` and `@zh` annotations for critical public APIs and main service methods
+- **General Comments**: Use English for regular code comments and documentation
+- **Comment Format**: Follow JSDoc format for important function documentation
+
+### Storage Architecture
+
+The project uses a three-layer storage infrastructure inspired by VSCode:
+
+1. **FileService**: Low-level file operations with event notifications
+2. **StorageService**: Key-value storage with scopes (APPLICATION, PROFILE) and targets (USER, MACHINE)
+3. **ConfigurationService**: High-level configuration management with layered settings (DEFAULT → APPLICATION → USER → USER_LOCAL)
+
+**Configuration Files Location**:
+
+- User settings: `~/.boot-electron/settings.json`
+- Local settings: `~/.boot-electron/settings-local.json`
+- Storage data: `{userDataPath}/storage/`

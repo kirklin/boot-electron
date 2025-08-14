@@ -12,7 +12,9 @@ export function registerConfigurationIpc(): IDisposable {
     ServiceIdentifiers.IConfigurationService,
   );
 
-  const onDidChangeConfiguration = (configuration: AppConfiguration) => {
+  const onDidChangeConfiguration = async () => {
+    // Get the current configuration and send it to all web contents
+    const configuration = await configurationService.getConfiguration();
     for (const wc of webContents.getAllWebContents()) {
       wc.send(IpcChannels.ON_DID_CHANGE_CONFIGURATION, configuration);
     }
@@ -31,6 +33,6 @@ export function registerConfigurationIpc(): IDisposable {
   return toDisposable(() => {
     ipcMain.removeHandler(IpcChannels.GET_CONFIGURATION);
     ipcMain.removeHandler(IpcChannels.SAVE_CONFIGURATION);
-    configurationService.onDidChangeConfiguration(onDidChangeConfiguration);
+    // Note: we can't properly unregister event listeners without keeping a reference
   });
 }

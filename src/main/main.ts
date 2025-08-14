@@ -88,7 +88,15 @@ app.on("ready", async () => {
   disposables.add(container.resolve<FileService>(ServiceIdentifiers.IFileService));
   disposables.add(capturerMainService);
 
-  // Initialize services
+  // Initialize infrastructure services first
+  const storageService = container.resolve<StorageService>(ServiceIdentifiers.IStorageService);
+  const configurationService = container.resolve<ConfigurationService>(ServiceIdentifiers.IConfigurationService);
+
+  // Initialize in dependency order: FileService -> StorageService -> ConfigurationService
+  await storageService.initialize();
+  await configurationService.initialize();
+
+  // Initialize other services
   await shortcutsService.initialize();
   setupDisplayMediaRequestHandler(capturerMainService);
 
