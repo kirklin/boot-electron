@@ -1,5 +1,5 @@
 import type { NavigationGroup } from "./layout/main";
-import { ComponentIcon, HomeIcon, KeyRoundIcon, VideoIcon } from "lucide-react";
+import { ComponentIcon, HomeIcon, KeyRoundIcon, MicIcon, VideoIcon } from "lucide-react";
 import React from "react";
 import { Route, Routes } from "react-router-dom";
 import { Toaster } from "~/renderer/components/ui/sonner";
@@ -14,6 +14,7 @@ import {
   AppNavigation,
 } from "./layout/main";
 import { AppHeaderContent } from "./layout/main/app-header-content";
+import AudioPage from "./pages/audio";
 import { DashboardPage } from "./pages/dashboard";
 import MediaPage from "./pages/media";
 
@@ -30,6 +31,7 @@ const navigationGroups: NavigationGroup[] = [
     title: "Library",
     items: [
       { id: "shortcuts", label: "Shortcuts", to: "/shortcuts", icon: KeyRoundIcon },
+      { id: "audio", label: "Audio", to: "/audio", icon: MicIcon },
       { id: "media", label: "Media", to: "/media", icon: VideoIcon },
     ],
   },
@@ -116,6 +118,7 @@ const App: React.FC = () => {
                   <Routes>
                     <Route path="/" element={<DashboardPage />} />
                     <Route path="/shortcuts" element={<ShortcutsPage />} />
+                    <Route path="/audio" element={<AudioPage />} />
                     <Route path="/media" element={<MediaPage />} />
                   </Routes>
                 </AppLayout>

@@ -1,3 +1,4 @@
+import os from "node:os";
 import path from "node:path";
 import { app } from "electron";
 import { singleton } from "tsyringe";
@@ -6,6 +7,7 @@ import pkg from "../../../../package.json";
 
 export interface IEnvironmentService {
   readonly userDataPath: string;
+  readonly tmpPath: string;
   readonly appName: string;
   readonly appVersion: string;
   readonly isDev: boolean;
@@ -19,6 +21,10 @@ export interface IEnvironmentService {
 export class EnvironmentService extends Disposable implements IEnvironmentService {
   get userDataPath(): string {
     return path.join(app.getPath("userData"), "User");
+  }
+
+  get tmpPath(): string {
+    return os.tmpdir();
   }
 
   get appName(): string {

@@ -31,4 +31,9 @@ export const IpcChannels = {
   CAPTURER_GET_SOURCES: "capturer:get-sources",
   CAPTURER_SELECT_SOURCE: "capturer:select-source",
   CAPTURER_GET_SOURCE_THUMBNAIL: "capturer:get-source-thumbnail",
+
+  // File operations
+  FILE_SAVE_BINARY: "file:save-binary",
+  AUDIO_SAVE_FILE: "audio:save-file",
+  AUDIO_OPEN_FILE_IN_FOLDER: "audio:open-file-in-folder",
 };

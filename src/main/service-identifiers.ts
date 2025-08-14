@@ -12,5 +12,6 @@ export const ServiceIdentifiers = {
   IWindowsMainService: Symbol.for("IWindowsMainService"),
   IThemeService: Symbol.for("IThemeService"),
   IStorageService: Symbol.for("IStorageService"),
+  IFileService: Symbol.for("IFileService"),
   ICapturerMainService: Symbol.for("ICapturerMainService"),
 };

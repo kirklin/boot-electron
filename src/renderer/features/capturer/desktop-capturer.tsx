@@ -11,7 +11,7 @@ export function DesktopCapturerPage() {
   const [sources, setSources] = useState<Omit<SerializableDesktopCapturerSource, "thumbnail">[]>([]);
   const [thumbnails, setThumbnails] = useState<Record<string, string>>({});
   const [selectedSourceId, setSelectedSourceId] = useState<string | null>(null);
-  const [shareAudio, setShareAudio] = useState(false);
+  const [shareAudio, setShareAudio] = useState(true);
   const [selectedAppName, setSelectedAppName] = useState<string>("all");
   const [loading, setLoading] = useState(true);
 

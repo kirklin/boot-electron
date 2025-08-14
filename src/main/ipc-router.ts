@@ -3,6 +3,7 @@ import { registerConfigurationIpc } from "~/main/features/settings/configuration
 import { Disposable } from "~/shared/lifecycle";
 import { registerCapturerIpc } from "./features/capturer/capturer-ipc";
 import { registerEnvironmentIpc } from "./features/environment/environment-ipc";
+import { registerFileIpc } from "./features/file/file-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
 import { registerThemeIpc } from "./features/theme/theme-ipc";
 import { registerLayoutIpc } from "./features/windows/layout-ipc";
@@ -29,6 +30,9 @@ export class IpcRouter extends Disposable {
 
     const capturerIpcDisposable = registerCapturerIpc();
     this._register(capturerIpcDisposable);
+
+    const fileIpcDisposable = registerFileIpc();
+    this._register(fileIpcDisposable);
 
     console.log("IPC Router Initialized");
   }

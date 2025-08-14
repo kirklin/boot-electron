@@ -7,6 +7,7 @@ import { CapturerMainService } from "./features/capturer/capturer-main-service";
 import { registerBuiltinCommands } from "./features/commands/commands-builtin";
 import { CommandsService } from "./features/commands/commands-service";
 import { EnvironmentService } from "./features/environment/environment-service";
+import { FileService } from "./features/file/file-service";
 import { LifecycleMainPhase, LifecycleMainService } from "./features/lifecycle/lifecycle-main-service";
 import { ConfigurationService } from "./features/settings/configuration-service";
 import { ShortcutsService } from "./features/shortcuts/shortcuts-service";
@@ -64,6 +65,7 @@ app.on("ready", async () => {
   container.register(ServiceIdentifiers.ICommandService, { useClass: CommandsService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IThemeService, { useClass: ThemeMainService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.IStorageService, { useClass: StorageService }, { lifecycle: Lifecycle.Singleton });
+  container.register(ServiceIdentifiers.IFileService, { useClass: FileService }, { lifecycle: Lifecycle.Singleton });
   container.register(ServiceIdentifiers.ICapturerMainService, { useClass: CapturerMainService }, { lifecycle: Lifecycle.Singleton });
 
   // Resolve services
@@ -83,6 +85,7 @@ app.on("ready", async () => {
   disposables.add(container.resolve<LayoutMainService>(ServiceIdentifiers.ILayoutMainService));
   disposables.add(container.resolve<ThemeMainService>(ServiceIdentifiers.IThemeService));
   disposables.add(container.resolve<StorageService>(ServiceIdentifiers.IStorageService));
+  disposables.add(container.resolve<FileService>(ServiceIdentifiers.IFileService));
   disposables.add(capturerMainService);
 
   // Initialize services
