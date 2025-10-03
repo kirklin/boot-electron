@@ -1,4 +1,5 @@
 import React from "react";
+import { WindowControls } from "~/renderer/components/window-controls";
 import { useAppLayout } from "./context";
 
 export interface AppTitleBarProps {
@@ -22,7 +23,8 @@ export function AppTitleBar({ className = "", children }: AppTitleBarProps) {
         backgroundColor: config.titleBar.transparent ? "transparent" : undefined,
       }}
     >
-      {children}
+      <div className="flex-1">{children}</div>
+      <WindowControls />
     </div>
   );
 }

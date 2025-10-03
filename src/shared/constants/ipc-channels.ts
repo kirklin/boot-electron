@@ -36,4 +36,10 @@ export const IpcChannels = {
   FILE_SAVE_BINARY: "file:save-binary",
   AUDIO_SAVE_FILE: "audio:save-file",
   AUDIO_OPEN_FILE_IN_FOLDER: "audio:open-file-in-folder",
+
+  // Windows
+  WINDOWS_OPEN_MAIN_WINDOW: "windows:open-main-window",
+  WINDOWS_MINIMIZE: "windows:minimize",
+  WINDOWS_MAXIMIZE: "windows:maximize",
+  WINDOWS_CLOSE: "windows:close",
 };

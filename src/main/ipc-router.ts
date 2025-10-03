@@ -7,6 +7,7 @@ import { registerFileIpc } from "./features/file/file-ipc";
 import { registerShortcutsIpc } from "./features/shortcuts/shortcuts-ipc";
 import { registerThemeIpc } from "./features/theme/theme-ipc";
 import { registerLayoutIpc } from "./features/windows/layout-ipc";
+import { registerWindowsIpc } from "./features/windows/windows-ipc";
 
 export class IpcRouter extends Disposable {
   initialize() {
@@ -33,6 +34,9 @@ export class IpcRouter extends Disposable {
 
     const fileIpcDisposable = registerFileIpc();
     this._register(fileIpcDisposable);
+
+    const windowsIpcDisposable = registerWindowsIpc();
+    this._register(windowsIpcDisposable);
 
     console.log("IPC Router Initialized");
   }

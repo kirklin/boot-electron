@@ -1,4 +1,5 @@
 import { contextBridge } from "electron";
+import { windowsApi } from "~/preload/apis/windows-api";
 import { capturerApi } from "./apis/capturer-api";
 import { commandsApi } from "./apis/commands-api";
 import { configurationApi } from "./apis/configuration-api";
@@ -17,6 +18,7 @@ const api = {
   layout: layoutApi,
   capturer: capturerApi,
   file: fileApi,
+  windows: windowsApi,
 };
 
 export type Api = typeof api;

@@ -48,22 +48,27 @@ export interface INodeProcess {
   type?: string;
 }
 
-declare const process: INodeProcess;
 declare const navigator: any;
 
 const $globalThis: any = globalThis;
 
-const isElectronProcess = typeof (process as any)?.versions?.electron === "string";
-const isElectronRenderer = isElectronProcess && (process as any)?.type === "renderer";
+// Safe process access
+let safeProcess: INodeProcess | undefined;
+if (typeof process !== "undefined") {
+  safeProcess = process as INodeProcess;
+}
+
+const isElectronProcess = safeProcess && typeof safeProcess.versions?.electron === "string";
+const isElectronRenderer = isElectronProcess && safeProcess?.type === "renderer";
 
 // Native environment
-if (typeof process === "object" && typeof process.platform === "string") {
-  _isWindows = (process.platform === "win32");
-  _isMacintosh = (process.platform === "darwin");
-  _isLinux = (process.platform === "linux");
-  _isLinuxSnap = _isLinux && !!process.env.SNAP && !!process.env.SNAP_REVISION;
+if (safeProcess && typeof safeProcess.platform === "string") {
+  _isWindows = (safeProcess.platform === "win32");
+  _isMacintosh = (safeProcess.platform === "darwin");
+  _isLinux = (safeProcess.platform === "linux");
+  _isLinuxSnap = _isLinux && !!safeProcess.env?.SNAP && !!safeProcess.env?.SNAP_REVISION;
   _isElectron = isElectronProcess;
-  _isCI = !!process.env.CI || !!process.env.BUILD_ARTIFACTSTAGINGDIRECTORY || !!process.env.GITHUB_WORKSPACE;
+  _isCI = !!safeProcess.env?.CI || !!safeProcess.env?.BUILD_ARTIFACTSTAGINGDIRECTORY || !!safeProcess.env?.GITHUB_WORKSPACE;
   _locale = LANGUAGE_DEFAULT;
   _language = LANGUAGE_DEFAULT;
   _isNative = true;

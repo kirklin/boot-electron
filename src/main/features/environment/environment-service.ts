@@ -1,8 +1,10 @@
+import type { PlatformName } from "~/shared/platform";
 import os from "node:os";
 import path from "node:path";
 import { app } from "electron";
 import { singleton } from "tsyringe";
 import { Disposable } from "~/shared/lifecycle";
+import { platform } from "~/shared/platform";
 import pkg from "../../../../package.json";
 
 export interface IEnvironmentService {
@@ -14,7 +16,7 @@ export interface IEnvironmentService {
   readonly nodeVersion: string;
   readonly chromeVersion: string;
   readonly electronVersion: string;
-  readonly platform: NodeJS.Platform;
+  readonly platform: PlatformName;
 }
 
 @singleton()
@@ -51,7 +53,7 @@ export class EnvironmentService extends Disposable implements IEnvironmentServic
     return process.versions.electron;
   }
 
-  get platform(): NodeJS.Platform {
-    return process.platform;
+  get platform(): PlatformName {
+    return platform;
   }
 }
