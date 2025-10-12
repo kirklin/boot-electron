@@ -12,7 +12,27 @@ const config: ForgeConfig = {
     asar: true,
   },
   rebuildConfig: {},
-  makers: [new MakerSquirrel({}), new MakerZIP({}, ["darwin"]), new MakerRpm({}), new MakerDeb({})],
+  makers: [
+    new MakerSquirrel({
+      // Windows 安装程序配置
+      name: "boot-electron",
+    }),
+    new MakerZIP({}, ["darwin", "linux"]), // 支持 macOS 和 Linux 的 ZIP
+    new MakerRpm({
+      options: {
+        name: "boot-electron",
+        productName: "BootElectron",
+        genericName: "BootElectron Desktop App",
+      },
+    }),
+    new MakerDeb({
+      options: {
+        name: "boot-electron",
+        productName: "BootElectron",
+        genericName: "BootElectron Desktop App",
+      },
+    }),
+  ],
   plugins: [
     new VitePlugin({
       // `build` can specify multiple entry builds, which can be Main process, Preload scripts, Worker process, etc.

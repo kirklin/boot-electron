@@ -3,6 +3,7 @@ import path from "node:path";
 import { BrowserWindow } from "electron";
 import { Barrier } from "~/shared/async";
 import { toDisposable } from "~/shared/lifecycle";
+import { FileAccess } from "~/shared/network";
 import { BaseWindow } from "./base-window";
 
 export class ApplicationWindow extends BaseWindow implements IApplicationWindow {
@@ -47,7 +48,7 @@ export class ApplicationWindow extends BaseWindow implements IApplicationWindow 
     if (url) {
       this._win?.loadURL(`${url}${hash}`);
     } else {
-      const filePath = path.join(__dirname, `../../../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`);
+      const filePath = FileAccess.getRendererPath(MAIN_WINDOW_VITE_NAME);
       this._win?.loadFile(filePath, { hash });
     }
   }

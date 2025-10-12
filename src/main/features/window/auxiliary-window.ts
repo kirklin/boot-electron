@@ -3,6 +3,7 @@ import type { IAuxiliaryWindow } from "./window";
 import path from "node:path";
 import { BrowserWindow } from "electron";
 import { toDisposable } from "~/shared/lifecycle";
+import { FileAccess } from "~/shared/network";
 import { BaseWindow } from "./base-window";
 
 export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
@@ -34,7 +35,7 @@ export class AuxiliaryWindow extends BaseWindow implements IAuxiliaryWindow {
     if (url) {
       this._win?.loadURL(`${url}${hash}`);
     } else {
-      const filePath = path.join(__dirname, `../../../renderer/${MAIN_WINDOW_VITE_NAME}/index.html`);
+      const filePath = FileAccess.getRendererPath(MAIN_WINDOW_VITE_NAME);
       this._win?.loadFile(filePath, { hash });
     }
   }
